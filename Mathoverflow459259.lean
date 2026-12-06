@@ -4211,7 +4211,7 @@ private lemma zG5 (F : Subfield ℝ) : zBj F (fun k => thetaNull01 (ellipticNome
 private lemma zFf {F : Subfield ℝ} {f : ℝ → ℝ} (hf : zBj F f) : zBj F (fun k => -f k) := by
   rcases hf with ⟨m, d, P, Q, hd, h⟩
   exact ⟨m, d, -P, Q, hd, fun k hk => ⟨(h k hk).1, by
-    rw [(h k hk).2, ← neg_div]; congr 1; rw [neg_eq_iff_add_eq_zero, ← eval₂_add]; simp⟩⟩
+    dsimp; rw [(h k hk).2, ← neg_div]; congr 1; rw [neg_eq_iff_add_eq_zero, ← eval₂_add]; simp⟩⟩
 
 private lemma zG6 {F : Subfield ℝ} {f g : ℝ → ℝ}
     (hf : zBj F f) (hg : zBj F g) :
