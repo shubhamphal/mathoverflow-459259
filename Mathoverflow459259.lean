@@ -483,7 +483,7 @@ private lemma zD6 {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (N : ℕ) :
   have hr2 : r ^ 2 < 1 := pow_lt_one₀ hr0 hr1 (by omega)
   calc ∏ j ∈ range N, (1 + r ^ (2 * (j + 1)))
       ≤ ∏ j ∈ range N, Real.exp (r ^ (2 * (j + 1))) :=
-        Finset.prod_le_prod (fun j _ => by positivity) fun j _ =>
+        Finset.prod_le_prod₀ (fun j _ => by positivity) fun j _ =>
           by linarith [Real.add_one_le_exp (r ^ (2 * (j + 1)))]
     _ = Real.exp (∑ j ∈ range N, r ^ (2 * (j + 1))) := (Real.exp_sum _ _).symm
     _ ≤ Real.exp (1 / (1 - r ^ 2)) := by
@@ -880,7 +880,7 @@ private lemma zE4 (q z : ℂ) (hq : ‖q‖ < 1) (hz : z ≠ 0) :
   have hPup : ∀ m : ℕ, ‖P m‖ ≤ M := fun m => by
     calc ‖P m‖ ≤ ∏ j ∈ range m, ‖1 - q ^ (2 * (j + 1))‖ := (norm_prod _ _).le
       _ ≤ ∏ j ∈ range m, (1 + ‖q‖ ^ (2 * (j + 1))) :=
-          Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun j _ => by
+          Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => by
             simpa only [norm_one, norm_pow] using norm_sub_le (1 : ℂ) (q ^ (2 * (j + 1)))
       _ ≤ M := zD6 (norm_nonneg q) hq m
   let C : ℝ := M ^ 2 / δ ^ 2
@@ -1614,7 +1614,7 @@ private lemma zDv : StrictAntiOn thetaNull01 (Ioo (0 : ℝ) 1) := by
     intro N
     rw [Finset.prod_range_succ' (f w₂), Finset.prod_range_succ' (f w₁)]
     have htail : (∏ k ∈ range N, f w₂ (k + 1)) ≤ ∏ k ∈ range N, f w₁ (k + 1) :=
-      Finset.prod_le_prod (fun k _ => (hf_pos w₂ hw₂ (k + 1)).le)
+      Finset.prod_le_prod₀ (fun k _ => (hf_pos w₂ hw₂ (k + 1)).le)
         fun k _ => (hf_lt (k + 1)).le
     have hcancel : f w₂ 0 / f w₁ 0 * ((∏ k ∈ range N, f w₁ (k + 1)) * f w₁ 0) =
         (∏ k ∈ range N, f w₁ (k + 1)) * f w₂ 0 := by
@@ -2937,7 +2937,7 @@ private lemma zCk {τ : ℂ} (hτ : 0 < τ.im) :
         calc ‖∏ n ∈ range L, g n‖
             = ∏ n ∈ range L, ‖g n‖ := norm_prod _ _
           _ ≤ ∏ n ∈ range L, Real.exp (7 * r ^ (n + 1)) :=
-              Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun n _ => by
+              Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun n _ => by
                 calc ‖g n‖ = ‖1 + (g n - 1)‖ := by ring_nf
                   _ ≤ 1 + ‖g n - 1‖ := by linarith [norm_add_le (1 : ℂ) (g n - 1),
                       (norm_one : ‖(1 : ℂ)‖ = 1)]
@@ -4211,7 +4211,7 @@ private lemma zG5 (F : Subfield ℝ) : zBj F (fun k => thetaNull01 (ellipticNome
 private lemma zFf {F : Subfield ℝ} {f : ℝ → ℝ} (hf : zBj F f) : zBj F (fun k => -f k) := by
   rcases hf with ⟨m, d, P, Q, hd, h⟩
   exact ⟨m, d, -P, Q, hd, fun k hk => ⟨(h k hk).1, by
-    change -f k = _; rw [(h k hk).2, eval₂_neg, neg_div]⟩⟩
+    change -f k = _; rw [(h k hk).2, ← neg_div]; congr 1; exact ((eval₂Hom _ _).map_neg P).symm⟩⟩
 
 private lemma zG6 {F : Subfield ℝ} {f g : ℝ → ℝ}
     (hf : zBj F f) (hg : zBj F g) :
@@ -4368,7 +4368,7 @@ private lemma zEc {f : ℕ → ℂ} {c r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
         (fun _ h => Finset.mem_powerset.mpr (Finset.subset_biUnion_of_mem id h))
         fun _ _ _ => Finset.prod_nonneg fun _ _ => norm_nonneg _
     _ ≤ ∏ i ∈ B, Real.exp ‖f i‖ := by
-        rw [← Finset.prod_one_add]; exact Finset.prod_le_prod (fun _ _ => by positivity)
+        rw [← Finset.prod_one_add]; exact Finset.prod_le_prod₀ (fun _ _ => by positivity)
           fun _ _ => (add_comm 1 _).trans_le (Real.add_one_le_exp _)
     _ ≤ Real.exp (∑' n, ‖f n‖) := (Real.exp_sum _ _) ▸
         Real.exp_le_exp.mpr (hs.sum_le_tsum _ fun _ _ => norm_nonneg _)
@@ -7449,19 +7449,19 @@ private lemma zHt (g : JacobiFunc) (a : ℤ) {b : ℕ} (hb : 0 < b)
 
 private noncomputable def zEu {ι : Type*} [Fintype ι] (e : ℕ) (V : ι → ℂ)
     (P : MvPolynomial ι ℂ) : ℂ :=
-  ∑ x ∈ P.support with (∑ i, x i) = e, coeff x P * ∏ i, V i ^ x i
+  ∑ x ∈ P.support with (∑ i, x i) = e, P.coeff x * ∏ i, V i ^ x i
 
 private lemma zFz {ι : Type*} [Fintype ι] (V : ι → ℂ) (P : MvPolynomial ι ℂ) (N : ℕ)
     (hN : ∀ x ∈ P.support, (∑ i, x i) < N) (w : ℂ) :
     eval (w • V) P = ∑ e ∈ range N, zEu e V P * w ^ e := by
-  rw [eval_eq', show (∑ x ∈ P.support, coeff x P * ∏ i, (w • V) i ^ x i) =
-    ∑ x ∈ P.support, (coeff x P * ∏ i, V i ^ x i) * w ^ (∑ i, x i) from sum_congr rfl fun x _ => by
+  rw [eval_eq', show (∑ x ∈ P.support, P.coeff x * ∏ i, (w • V) i ^ x i) =
+    ∑ x ∈ P.support, (P.coeff x * ∏ i, V i ^ x i) * w ^ (∑ i, x i) from sum_congr rfl fun x _ => by
       simp_rw [Pi.smul_apply, smul_eq_mul, mul_pow]
       rw [prod_mul_distrib, prod_pow_eq_pow_sum]; ring]
   simp only [zEu, sum_mul]; symm
   refine (sum_congr rfl fun e _ => sum_congr rfl fun x hx => by rw [(mem_filter.mp hx).2]).trans
     (sum_fiberwise_of_maps_to (fun x hx => mem_range.mpr (hN x hx))
-      fun x => (coeff x P * ∏ i, V i ^ x i) * w ^ (∑ i, x i))
+      fun x => (P.coeff x * ∏ i, V i ^ x i) * w ^ (∑ i, x i))
 
 private lemma zHu {N : ℕ} (c : ℕ → ℂ) {w : ℕ → ℂ} (hw : Injective w)
     (hz : ∀ j, ∑ e ∈ range N, c e * w j ^ e = 0) {e : ℕ} (he : e ∈ range N) : c e = 0 := by
