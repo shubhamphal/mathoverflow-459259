@@ -1,0 +1,968 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false,hypertexnames=false]{hyperref}
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\makeatletter
+\newenvironment{namedproof}[1][Proof]{%
+  \par\pushQED{\qed}\normalfont\topsep6pt plus6pt\relax
+  \trivlist\item[\hskip\labelsep\itshape #1\@addpunct{.}]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+\newcommand{\leandecl}[1]{{\ttfamily\small #1}}
+
+\title[Division Values of Jacobian Elliptic Functions and Thetanulls]{Division Values of Jacobian Elliptic Functions\\as Rational Functions of Zero-Argument\\Theta Constants}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 33E05, 11F27; Secondary 11F03, 12F10, 30D30}
+\keywords{Jacobian elliptic functions, division values, theta constants, thetanulls, Jacobi triple product, Riemann theta addition relations, Landen transformation, modular obstruction, quadratic Gauss sums, minimal coefficient fields}
+
+\begin{document}
+
+\begin{abstract}
+We resolve an open problem posed by Nomas2 in November 2023 on MathOverflow together with the companion parity question raised by Gerald Edgar, giving a complete classification of when a rational division value $g(a K(k)/b; k)$ of any of the twelve Glaisher--Jacobi elliptic functions is expressible as a rational function of zero-argument Jacobi theta constants across all elliptic moduli $k \in (0, 1)$, and disproving both the general rational-division statement and its restriction to odd prime denominators. First, we give self-contained proofs from the Jacobi triple product, Riemann's theta addition identities, and Landen's transformation of all eight level-$3$ and level-$5$ rational thetanull identities displayed in the problem, together with sixteen explicit positive-denominator companion formulas covering the remaining primitive admissible values at levels $2$, $3$, $4$, and $5$ and constructive addition formulas at levels $6$ and $12$. Second, for every non-pole reduced fraction $a/b$ ($b \ge 1$, $\gcd(a, b) = 1$) and every Glaisher--Jacobi function $g$, we prove that expressibility of $g(a K(k)/b; k)$ over $\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5})$ as an everywhere-regular ratio of polynomials in $\{\theta_{00}(q(k)^d), \theta_{01}(q(k)^d) : d \in \mathbb{Z}_{>0}\}$ is equivalent to expressibility over $\mathbb{C}$ in the fraction field of all three theta constants $\{\theta_{00}(q(k)^s), \theta_{01}(q(k)^s), \theta_{10}(q(k)^s) : s \in \mathbb{Q}_{>0}\}$, and holds if and only if $b \in \{1, 2, 3, 6\}$ or ($b = 5$ and $a$ odd) for $g \in \{\mathrm{sn}, \mathrm{ns}, \mathrm{sd}, \mathrm{ds}\}$; $b \in \{1, 2, 3, 6\}$ or ($b = 5$ and $a$ even) for $g \in \{\mathrm{cn}, \mathrm{nc}, \mathrm{cd}, \mathrm{dc}\}$; $b \in \{1, 2, 3, 4, 5, 6, 12\}$ for $g \in \{\mathrm{dn}, \mathrm{nd}\}$; and $b \in \{1, 2, 3, 4, 6, 12\}$ for $g \in \{\mathrm{sc}, \mathrm{cs}\}$. In particular, no division value of any of the twelve functions is thetanull-rational at any prime denominator $b \ge 7$, and $\mathrm{sn}(2 K/5; k)$, $\mathrm{cn}(K/5; k)$, $\mathrm{sc}(K/5; k)$, and $\mathrm{sn}(K/4; k)$ already fail over $\mathbb{C}$. Third, for every real subfield $F \subseteq \mathbb{R}$, we determine the exact minimal coefficient field $K_{\min}(g, a/b) \in \{\mathbb{Q}, \mathbb{Q}(\sqrt{2}), \mathbb{Q}(\sqrt{3}), \mathbb{Q}(\sqrt{5}), \mathbb{Q}(\sqrt{2}, \sqrt{3})\}$, establishing the $\mathbb{Q}$-rational classification and explaining the contrast between the removable algebraic level-$3$ parity dichotomy and the non-removable modular level-$5$ parity dichotomy. Finally, we classify thetanull-rationality of all positive integer powers $g(a K(k)/b; k)^n$ ($n \ge 1$) and prove that every non-pole division value is algebraic over $\mathbb{Z}[\theta_{00}(q(k)), \theta_{01}(q(k))]$. All definitions and theorems are formalized in Lean from a single Mathlib import with zero unproved assumptions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Background and the problem}
+
+Let $k \in (0, 1)$ be an elliptic modulus with complementary modulus $k' = \sqrt{1 - k^2}$. Legendre's incomplete and complete elliptic integrals of the first kind and the associated elliptic nome are given by (see \cite{ref5}, \cite[Chapters~20 and~22]{ref10}, and \cite[Chapters~XXI and~XXII]{ref12})
+\begin{equation}
+F(\varphi, k) = \int_0^{\varphi} \frac{dx}{\sqrt{1 - k^2 \sin^2 x}}, \qquad K(k) = F(\pi/2, k), \qquad q(k) = \exp\left(-\frac{\pi K(k')}{K(k)}\right). \tag{1}
+\end{equation}
+
+Since $\varphi \mapsto F(\varphi, k)$ is strictly increasing and maps $\mathbb{R}$ onto $\mathbb{R}$, it admits a global inverse, the Jacobi amplitude $\mathrm{am}(u; k) = \inf\{\varphi \in \mathbb{R} : u \le F(\varphi, k)\}$, from which the basic Jacobian elliptic functions are defined by
+\begin{equation}
+\begin{aligned}
+\mathrm{sn}(u; k) &= \sin(\mathrm{am}(u; k)), & \mathrm{cn}(u; k) &= \cos(\mathrm{am}(u; k)), \\
+\mathrm{dn}(u; k) &= \sqrt{1 - k^2 \mathrm{sn}(u; k)^2}, & \mathrm{sc}(u; k) &= \frac{\mathrm{sn}(u; k)}{\mathrm{cn}(u; k)}.
+\end{aligned} \tag{2}
+\end{equation}
+
+Together with their reciprocals and pairwise quotients in Glaisher's notation ($\mathrm{ns} = 1/\mathrm{sn}$, $\mathrm{nc} = 1/\mathrm{cn}$, $\mathrm{nd} = 1/\mathrm{dn}$, $\mathrm{cs} = \mathrm{cn}/\mathrm{sn}$, $\mathrm{sd} = \mathrm{sn}/\mathrm{dn}$, $\mathrm{ds} = \mathrm{dn}/\mathrm{sn}$, $\mathrm{cd} = \mathrm{cn}/\mathrm{dn}$, $\mathrm{dc} = \mathrm{dn}/\mathrm{cn}$), these constitute the twelve Glaisher--Jacobi elliptic functions (see \cite[Chapter~22]{ref10} and \cite[Chapter~XXII]{ref12}). For $w \in (0, 1)$, the three zero-argument Jacobi theta constants (thetanulls) are defined by the convergent infinite products
+\begin{equation}
+\theta_{00}(w) = \prod_{n=1}^{\infty} (1 - w^{2 n})(1 + w^{2 n - 1})^2 = 1 + 2 \sum_{n=1}^{\infty} w^{n^2}, \tag{3}
+\end{equation}
+\begin{equation}
+\theta_{01}(w) = \prod_{n=1}^{\infty} (1 - w^{2 n})(1 - w^{2 n - 1})^2 = 1 + 2 \sum_{n=1}^{\infty} (-1)^n w^{n^2}, \tag{4}
+\end{equation}
+\begin{equation}
+\theta_{10}(w) = 2 w^{1/4} \prod_{n=1}^{\infty} (1 - w^{2 n})(1 + w^{2 n})^2 = 2 w^{1/4} \sum_{n=0}^{\infty} w^{n(n + 1)}. \tag{5}
+\end{equation}
+
+The arithmetic of rational division values $g(a K(k)/b; k)$ dates back to Abel \cite{ref1} and Jacobi \cite{ref5}, who proved that the division points of an elliptic curve satisfy algebraic equations over $\mathbb{Q}(k^2)$ solvable by radicals and expressed $\mathrm{sn}$, $\mathrm{cn}$, and $\mathrm{dn}$ as quotients of two-variable theta functions (see also Mumford \cite[Chapter~I]{ref6} and Whittaker and Watson \cite[Chapters~XXI and~XXII]{ref12}). Because $k^2 = \theta_{10}(q)^4 / \theta_{00}(q)^4 = 1 - \theta_{01}(q)^4 / \theta_{00}(q)^4$, every division value is algebraic over the field generated by $\theta_{00}(q(k))$ and $\theta_{01}(q(k))$. At small denominators, Ramanujan's modular equations of degrees $3$ and $5$ \cite[Chapters~16 and~19]{ref2}, explicit theta-constant evaluations and singular-modulus identities \cite{ref3,ref4,ref13}, and Dedekind eta-quotient constructions on $\Gamma_0(N)$ \cite{ref7} produce explicit instances in which all outer radicals disappear and a division value collapses to a pure rational function of zero-argument theta constants $\theta_{00}(q^d)$ and $\theta_{01}(q^d)$ evaluated at integer powers of the nome $q = q(k)$.
+
+On November 27, 2023 (edited November 28, 2023), Nomas2 posed MathOverflow Question 459259 \cite{ref9}, displaying without proof four rational formulas at level $3$,
+\begin{equation}
+\mathrm{sn}\left(\frac{K}{3}; k\right) = \frac{2\,\theta_{00}(q)^2}{3\,\theta_{00}(q^3)^2 + \theta_{00}(q)^2} = \frac{3\,\theta_{01}(q^3)^2 - \theta_{01}(q)^2}{3\,\theta_{01}(q^3)^2 + \theta_{01}(q)^2}, \tag{6}
+\end{equation}
+\begin{equation}
+\mathrm{cn}\left(\frac{2 K}{3}; k\right) = \frac{3\,\theta_{00}(q^3)^2 - \theta_{00}(q)^2}{3\,\theta_{00}(q^3)^2 + \theta_{00}(q)^2} = \frac{2\,\theta_{01}(q)^2}{3\,\theta_{01}(q^3)^2 + \theta_{01}(q)^2}, \tag{7}
+\end{equation}
+
+and four rational formulas at level $5$ with coefficients in $\mathbb{Q}(\sqrt{5})$,
+\begin{equation}
+\mathrm{sn}\left(\frac{K}{5}; k\right) = \frac{\sqrt{5}\,\theta_{01}(q^5)/\theta_{01}(q) - 1}{5\,\theta_{01}(q^{10})^2/\theta_{01}(q^2)^2 - 1}, \qquad \mathrm{sn}\left(\frac{3 K}{5}; k\right) = \frac{\sqrt{5}\,\theta_{01}(q^5)/\theta_{01}(q) + 1}{5\,\theta_{01}(q^{10})^2/\theta_{01}(q^2)^2 - 1}, \tag{8}
+\end{equation}
+\begin{equation}
+\mathrm{cn}\left(\frac{2 K}{5}; k\right) = \frac{\sqrt{5}\,\theta_{00}(q^5)/\theta_{00}(q) + 1}{5\,\theta_{01}(q^{10})^2/\theta_{01}(q^2)^2 - 1}, \qquad \mathrm{cn}\left(\frac{4 K}{5}; k\right) = \frac{\sqrt{5}\,\theta_{00}(q^5)/\theta_{00}(q) - 1}{5\,\theta_{01}(q^{10})^2/\theta_{01}(q^2)^2 - 1}, \tag{9}
+\end{equation}
+
+and asking whether $\mathrm{sn}(a K(k)/b; k)$ can be written as a rational function of $\theta_{00}(q(k)^d)$ and $\theta_{01}(q(k)^d)$ for every rational number $a/b \in \mathbb{Q}$, or specifically whenever the reduced denominator $b$ is an odd prime, together with how to derive such identities. In the sole comment on \cite{ref9} (November 27, 2023), Gerald Edgar further asked whether at level $3$ one obtains $\mathrm{sn}(K/3)$ and $\mathrm{cn}(2 K/3)$ as rational functions of zero-argument theta constants while failing to obtain the complementary pair $\mathrm{cn}(K/3)$ and $\mathrm{sn}(2 K/3)$.
+
+While transformation multiplier laws for half-integral-weight theta series (\cite[Chapter~I]{ref6} and \cite{ref11}), modular equations of degrees $3$ and $5$ (\cite[Chapters~16 and~19]{ref2} and \cite{ref4,ref13}), eta-quotient criteria on $\Gamma_0(N)$ \cite{ref7}, and the classification of rational and quadratic trigonometric values \cite[Chapter~3]{ref8} are classical, a complete determination of which Jacobian division values $g(a K(k)/b; k)$ (and which powers $g(a K(k)/b; k)^n$) belong to the field generated by zero-argument theta constants --- across all reduced fractions $a/b$, all twelve Glaisher--Jacobi functions, all real coefficient subfields $F \subseteq \mathbb{R}$, and allowing all three thetanulls at arbitrary positive rational nome exponents over $\mathbb{C}$ --- does not appear to have been given previously. In this paper we resolve all aspects of \cite{ref9} and Gerald Edgar's question in full generality, with self-contained proofs requiring neither external modular-equation tables nor quadratic reciprocity.
+
+\subsection{Definitions of thetanull-rationality}
+
+To ensure that our positive formulas hold in the strongest sense while our impossibility theorems hold in the widest sense, we formulate five nested notions of thetanull-rationality for a function $f : \mathbb{R} \to \mathbb{R}$ on $(0, 1)$. For a tuple $d = (d_1, \dots, d_m) \in \mathbb{Z}_{>0}^m$ of positive integers and $k \in (0, 1)$, write
+\begin{equation}
+v_d(k) = \bigl(\theta_{00}(q(k)^{d_1}), \dots, \theta_{00}(q(k)^{d_m}), \theta_{01}(q(k)^{d_1}), \dots, \theta_{01}(q(k)^{d_m})\bigr) \in \mathbb{R}^{2 m}. \tag{10}
+\end{equation}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (\textbf{Everywhere-regular $F$-thetanull-rationality.}) For a subfield $F \subseteq \mathbb{R}$, we write $f \in \mathcal{R}_+^{\mathrm{th}}(F)$ if there exist $m \ge 0$, $d \in \mathbb{Z}_{>0}^m$, and polynomials $P, Q \in F[X_1, \dots, X_{2 m}]$ such that $Q(v_d(k)) \ne 0$ and $f(k) = P(v_d(k))/Q(v_d(k))$ for every $k \in (0, 1)$.
+\item (\textbf{Field-level $F$-thetanull-rationality.}) We write $f \in \mathcal{R}^{\mathrm{th}}(F)$ if there exist $m \ge 0$, $d \in \mathbb{Z}_{>0}^m$, and $P, Q \in F[X_1, \dots, X_{2 m}]$ such that $Q(v_d(k_0)) \ne 0$ for at least one $k_0 \in (0, 1)$ and $Q(v_d(k)) f(k) = P(v_d(k))$ for every $k \in (0, 1)$.
+\item (\textbf{Everywhere-regular and field-level real thetanull-rationality.}) Setting $F = \mathbb{R}$ gives $\mathcal{R}_+^{\mathrm{th}}(\mathbb{R})$ and $\mathcal{R}^{\mathrm{th}}(\mathbb{R})$, matching the exact notion in \cite{ref9} where real algebraic constants such as $\sqrt{5}$ and positive integer powers $q(k)^d$ ($d \in \{1, 2, 3, 5, 10\}$) are permitted.
+\item (\textbf{Extended complex fractional-nome thetanull-rationality.}) For a tuple $s = (s_1, \dots, s_m) \in \mathbb{Q}_{>0}^m$ of positive rational exponents, set
+\begin{equation}
+w_s(k) = \bigl(\theta_{00}(q(k)^{s_j}), \theta_{01}(q(k)^{s_j}), \theta_{10}(q(k)^{s_j})\bigr)_{j=1}^m \in \mathbb{C}^{3 m}. \tag{11}
+\end{equation}
+
+We write $f \in \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$ if there exist $m \ge 0$, $s \in \mathbb{Q}_{>0}^m$, and $P, Q \in \mathbb{C}[X_1, \dots, X_{3 m}]$ such that $Q(w_s(k_0)) \ne 0$ for some $k_0 \in (0, 1)$ and $Q(w_s(k)) f(k) = P(w_s(k))$ for all $k \in (0, 1)$.
+\end{enumerate}
+
+Notice that $\mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$ simultaneously allows arbitrary complex coefficients, the third thetanull $\theta_{10}$ (including its fractional factor $q^{1/4}$), and arbitrary fractional powers $q(k)^{p/r}$ such as $q(k)^{1/5}$ or $q(k)^{1/b}$. For every subfield $F \subseteq \mathbb{R}$, we have the chain of inclusions
+\begin{equation}
+\mathcal{R}_+^{\mathrm{th}}(F) \subseteq \mathcal{R}_+^{\mathrm{th}}(\mathbb{R}) \subseteq \mathcal{R}^{\mathrm{th}}(\mathbb{R}) \subseteq \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C}), \qquad \mathcal{R}_+^{\mathrm{th}}(F) \subseteq \mathcal{R}^{\mathrm{th}}(F) \subseteq \mathcal{R}^{\mathrm{th}}(\mathbb{R}). \tag{12}
+\end{equation}
+
+For coprime $a \in \mathbb{Z}$ and $b \in \mathbb{Z}_{>0}$, we say that $(g, a, b)$ is \emph{non-pole} if $g(a K(k)/b; k)$ avoids the real poles of $g$, namely: no restriction for $g \in \{\mathrm{sn}, \mathrm{cn}, \mathrm{dn}, \mathrm{nd}, \mathrm{sd}, \mathrm{cd}\}$, excluding $b = 1$ with $a$ even for $g \in \{\mathrm{ns}, \mathrm{cs}, \mathrm{ds}\}$ (the zeros $2 m K$ of $\mathrm{sn}$), and excluding $b = 1$ with $a$ odd for $g \in \{\mathrm{nc}, \mathrm{sc}, \mathrm{dc}\}$ (the zeros $(2 m + 1) K$ of $\mathrm{cn}$). Throughout, write $u_d = \theta_{00}(q(k)^d)$ and $v_d = \theta_{01}(q(k)^d)$ for $d \in \mathbb{Z}_{>0}$.
+
+\subsection{Statement of main results}
+
+\begin{theorem}[Level-$3$ and level-$5$ identities of MathOverflow 459259]
+For every $k \in (0, 1)$, let $K = K(k)$ and $q = q(k) \in (0, 1)$. All three denominators $3 u_3^2 + u_1^2$, $3 v_3^2 + v_1^2$, and $5 v_{10}^2 / v_2^2 - 1$ are strictly positive, and all eight identities (6), (7), (8), and (9) hold.
+\end{theorem}
+
+\begin{theorem}[Companion closed-form identities at levels $2$, $3$, $4$, and $5$]
+For every $k \in (0, 1)$, set $K = K(k)$, $q = q(k)$, $k' = \sqrt{1 - k^2} = v_1^2 / u_1^2$, and define
+\begin{equation}
+\alpha = u_1 - v_1 - \sqrt{2}\,(u_2 - v_2), \qquad \beta = u_1 - v_1 + \sqrt{2}\,(u_2 - v_2), \tag{13}
+\end{equation}
+\begin{equation}
+x = \frac{\sqrt{5}\,v_5}{v_1}, \qquad y = \frac{\sqrt{5}\,u_5}{u_1}. \tag{14}
+\end{equation}
+
+Then $\alpha > 0$, $\beta > 0$, $x > 1$, $y > 1$, and the following sixteen identities hold with strictly positive denominators:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (\textup{Level $2$.})
+\begin{equation}
+\mathrm{sn}\left(\frac{K}{2}; k\right) = \frac{u_1}{\sqrt{2}\,u_2}, \quad \mathrm{cn}\left(\frac{K}{2}; k\right) = \frac{v_1}{\sqrt{2}\,u_2}, \quad \mathrm{dn}\left(\frac{K}{2}; k\right) = \frac{v_1}{u_1}, \quad \mathrm{sc}\left(\frac{K}{2}; k\right) = \frac{u_1}{v_1}. \tag{15}
+\end{equation}
+\item (\textup{Level $3$ companions.})
+\begin{equation}
+\mathrm{cn}\left(\frac{K}{3}; k\right) = \frac{2 \sqrt{3}\,v_1 v_3}{3 v_3^2 + v_1^2}, \qquad \mathrm{sn}\left(\frac{2 K}{3}; k\right) = \frac{2 \sqrt{3}\,u_1 u_3}{3 u_3^2 + u_1^2}, \tag{16}
+\end{equation}
+\begin{equation}
+\mathrm{dn}\left(\frac{K}{3}; k\right) = \frac{v_1 v_3}{v_2 v_6}, \qquad \mathrm{dn}\left(\frac{2 K}{3}; k\right) = \frac{v_1^3 v_6}{v_2^3 v_3}. \tag{17}
+\end{equation}
+\item (\textup{Level $4$.})
+\begin{equation}
+\mathrm{dn}\left(\frac{K}{4}; k\right) = \frac{v_1 \beta}{u_1 \alpha}, \qquad \mathrm{dn}\left(\frac{3 K}{4}; k\right) = \frac{v_1 \alpha}{u_1 \beta}, \tag{18}
+\end{equation}
+\begin{equation}
+\mathrm{sc}\left(\frac{K}{4}; k\right) = \frac{(\sqrt{2}\,u_2 - v_1)\,\alpha}{v_1 \beta}, \qquad \mathrm{sc}\left(\frac{3 K}{4}; k\right) = \frac{(\sqrt{2}\,u_2 + v_1)\,\beta}{v_1 \alpha}. \tag{19}
+\end{equation}
+\item (\textup{Level $5$ delta amplitude.})
+\begin{equation}
+\mathrm{dn}\left(\frac{K}{5}; k\right) = \frac{k'(x - 1)}{y - 1}, \quad \mathrm{dn}\left(\frac{2 K}{5}; k\right) = \frac{y + 1}{x + 1}, \quad \mathrm{dn}\left(\frac{3 K}{5}; k\right) = \frac{k'(x + 1)}{y + 1}, \quad \mathrm{dn}\left(\frac{4 K}{5}; k\right) = \frac{y - 1}{x - 1}. \tag{20}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Define the universal real triquadratic field $K_{2,3,5} = \mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}) \subseteq \mathbb{R}$. The four Glaisher families partition the twelve elliptic functions into $\mathcal{F}_{\mathrm{sn}} = \{\mathrm{sn}, \mathrm{ns}, \mathrm{sd}, \mathrm{ds}\}$, $\mathcal{F}_{\mathrm{cn}} = \{\mathrm{cn}, \mathrm{nc}, \mathrm{cd}, \mathrm{dc}\}$, $\mathcal{F}_{\mathrm{dn}} = \{\mathrm{dn}, \mathrm{nd}\}$, and $\mathcal{F}_{\mathrm{sc}} = \{\mathrm{sc}, \mathrm{cs}\}$.
+
+\begin{theorem}[Complete classification across all twelve Jacobian functions and equivalence of regimes]
+Let $g$ be any of the twelve Glaisher--Jacobi elliptic functions, let $a \in \mathbb{Z}$ and $b \in \mathbb{Z}_{>0}$ satisfy $\gcd(a, b) = 1$ with $(g, a, b)$ non-pole, and set $f_{g, a, b}(k) = g(a K(k)/b; k)$. The following five conditions are equivalent:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item $f_{g, a, b} \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}))$;
+\item $f_{g, a, b} \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{R})$;
+\item $f_{g, a, b} \in \mathcal{R}^{\mathrm{th}}(\mathbb{R})$;
+\item $f_{g, a, b} \in \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$;
+\item $(g, a, b)$ is admissible in the sense of the third column of Table 1: $b \in \{1, 2, 3, 6\}$ or ($b = 5$ and $a$ odd) if $g \in \mathcal{F}_{\mathrm{sn}}$; $b \in \{1, 2, 3, 6\}$ or ($b = 5$ and $a$ even) if $g \in \mathcal{F}_{\mathrm{cn}}$; $b \in \{1, 2, 3, 4, 5, 6, 12\}$ if $g \in \mathcal{F}_{\mathrm{dn}}$; and $b \in \{1, 2, 3, 4, 6, 12\}$ if $g \in \mathcal{F}_{\mathrm{sc}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact admissibility over $\mathbb{R}$ and $\mathbb{C}$, admissibility over $\mathbb{Q}$, and minimal real coefficient subfields $K_{\min}(g, a/b)$ across all twelve Glaisher--Jacobi functions for non-pole coprime $(a, b)$ with $b \ge 1$. For every family, even powers $g(a K/b; k)^{2 r}$ ($r \ge 1$) are thetanull-rational if and only if $b \in \{1, 2, 3, 4, 5, 6, 12\}$.}
+\label{tab:classification}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llp{1.32in}p{0.92in}p{2.32in}@{}}
+\toprule
+Family & Functions & Admissible over $\mathbb{R}, \mathbb{C}$ & Over $\mathbb{Q}$ & Minimal subfield $K_{\min}(g, a/b)$ \\
+\midrule
+$\mathcal{F}_{\mathrm{sn}}$ & $\mathrm{sn}, \mathrm{ns}, \mathrm{sd}, \mathrm{ds}$ & $b \in \{1, 2, 3, 6\}$ or ($b = 5$, $a$ odd) & $b = 1$ or ($b = 3$, $a$ odd) & $\mathbb{Q}$ ($b = 1$; $b = 3$, $a$ odd); $\mathbb{Q}(\sqrt{2})$ ($b = 2$); $\mathbb{Q}(\sqrt{3})$ ($b = 3$, $a$ even); $\mathbb{Q}(\sqrt{5})$ ($b = 5$); $\mathbb{Q}(\sqrt{2}, \sqrt{3})$ ($b = 6$) \\[2pt]
+$\mathcal{F}_{\mathrm{cn}}$ & $\mathrm{cn}, \mathrm{nc}, \mathrm{cd}, \mathrm{dc}$ & $b \in \{1, 2, 3, 6\}$ or ($b = 5$, $a$ even) & $b = 1$ or ($b = 3$, $a$ even) & $\mathbb{Q}$ ($b = 1$; $b = 3$, $a$ even); $\mathbb{Q}(\sqrt{2})$ ($b = 2$); $\mathbb{Q}(\sqrt{3})$ ($b = 3$, $a$ odd); $\mathbb{Q}(\sqrt{5})$ ($b = 5$); $\mathbb{Q}(\sqrt{2}, \sqrt{3})$ ($b = 6$) \\[2pt]
+$\mathcal{F}_{\mathrm{dn}}$ & $\mathrm{dn}, \mathrm{nd}$ & $b \in \{1, 2, 3, 4, 5, 6, 12\}$ & $b \in \{1, 2, 3\}$ & $\mathbb{Q}$ ($b \in \{1, 2, 3\}$); $\mathbb{Q}(\sqrt{2})$ ($b = 4$); $\mathbb{Q}(\sqrt{5})$ ($b = 5$); $\mathbb{Q}(\sqrt{3})$ ($b = 6$); $\mathbb{Q}(\sqrt{2}, \sqrt{3})$ ($b = 12$) \\[2pt]
+$\mathcal{F}_{\mathrm{sc}}$ & $\mathrm{sc}, \mathrm{cs}$ & $b \in \{1, 2, 3, 4, 6, 12\}$ & $b \in \{1, 2\}$ & $\mathbb{Q}$ ($b \in \{1, 2\}$); $\mathbb{Q}(\sqrt{3})$ ($b \in \{3, 6\}$); $\mathbb{Q}(\sqrt{2})$ ($b = 4$); $\mathbb{Q}(\sqrt{2}, \sqrt{3})$ ($b = 12$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Negative resolution of MathOverflow 459259 and explicit obstructions]
+For every prime $b \ge 7$, every $a \in \mathbb{Z}$ with $\gcd(a, b) = 1$, and every Glaisher--Jacobi function $g$, one has $f_{g, a, b} \notin \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$ and hence $f_{g, a, b} \notin \mathcal{R}^{\mathrm{th}}(\mathbb{R})$. Consequently, neither the general rational-division statement ($\forall a/b \in \mathbb{Q}$) nor the odd-prime-denominator statement ($\forall$ odd primes $b$ and $\gcd(a, b) = 1$) for $\mathrm{sn}(a K(k)/b; k)$ holds; the odd-prime statement already fails both at $b = 5$ for even numerators ($\mathrm{sn}(2 K/5; k), \mathrm{sn}(4 K/5; k) \notin \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$) and at $b = 7$ for every coprime numerator ($\mathrm{sn}(K/7; k) \notin \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$). Likewise, none of the values $\mathrm{sn}(K/4)$, $\mathrm{cn}(K/4)$, $\mathrm{cn}(K/5)$, $\mathrm{cn}(3 K/5)$, $\mathrm{sc}(K/5)$, $\mathrm{dn}(K/8)$, $\mathrm{sn}(K/9)$, $\mathrm{sn}(K/10)$, $\mathrm{sn}(K/12)$, and $\mathrm{dn}(K/15)$ lies in $\mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$.
+\end{theorem}
+
+\begin{theorem}[Minimal real coefficient subfields, $\mathbb{Q}$-rational classification, and two-level parity dichotomy]
+Let $F \subseteq \mathbb{R}$ be any subfield, and let $(g, a, b)$ be non-pole with $b \ge 1$ and $\gcd(a, b) = 1$. Then
+\begin{equation}
+f_{g, a, b} \in \mathcal{R}_+^{\mathrm{th}}(F) \iff f_{g, a, b} \in \mathcal{R}^{\mathrm{th}}(F) \iff (g, a, b)\text{ is admissible and }K_{\min}(g, a/b) \subseteq F, \tag{21}
+\end{equation}
+
+where $K_{\min}(g, a/b)$ is given by the fifth column of Table 1. The five occurring minimal subfields $\mathbb{Q}$, $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{3})$, $\mathbb{Q}(\sqrt{5})$, and $\mathbb{Q}(\sqrt{2}, \sqrt{3})$ are pairwise distinct and strictly contained in $\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5})$. Specializing to $F = \mathbb{Q}$ yields the $\mathbb{Q}$-rational classification in the fourth column of Table 1 and resolves Gerald Edgar's question in both regimes: $\mathrm{sn}(K/3)$ and $\mathrm{cn}(2 K/3)$ belong to $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q})$, whereas $\mathrm{cn}(K/3)$ and $\mathrm{sn}(2 K/3)$ do not belong to $\mathcal{R}^{\mathrm{th}}(\mathbb{Q})$ yet belong to $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{3}))$ by (16). By contrast, at level $5$, $\mathrm{sn}(K/5)$, $\mathrm{sn}(3 K/5)$, $\mathrm{cn}(2 K/5)$, and $\mathrm{cn}(4 K/5)$ lie in $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{5})) \setminus \mathcal{R}^{\mathrm{th}}(\mathbb{Q})$, whereas their complementary values $\mathrm{sn}(2 K/5)$, $\mathrm{sn}(4 K/5)$, $\mathrm{cn}(K/5)$, and $\mathrm{cn}(3 K/5)$ fail to lie even in $\mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$.
+\end{theorem}
+
+\begin{theorem}[Higher powers and universal division-polynomial algebraicity]
+Let $(g, a, b)$ be non-pole with $b \ge 1$ and $\gcd(a, b) = 1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (\textup{Exact $n$-th power criterion.}) For every integer $n \ge 1$, the four membership conditions $f_{g, a, b}^n \in \mathcal{R}_+^{\mathrm{th}}(K_{2,3,5})$, $f_{g, a, b}^n \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{R})$, $f_{g, a, b}^n \in \mathcal{R}^{\mathrm{th}}(\mathbb{R})$, and $f_{g, a, b}^n \in \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$ are equivalent, and hold if and only if either $n$ is odd and $(g, a, b)$ is admissible, or $n$ is even and $b \in \{1, 2, 3, 4, 5, 6, 12\}$. In particular, each of the seven values $\mathrm{sn}(K/4)$, $\mathrm{cn}(K/4)$, $\mathrm{sn}(2 K/5)$, $\mathrm{cn}(K/5)$, $\mathrm{sc}(K/5)$, $\mathrm{sn}(K/12)$, and $\mathrm{cn}(K/12)$ has its square in $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}))$ while lying outside $\mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$, whereas at $b \notin \{1, 2, 3, 4, 5, 6, 12\}$ no positive power $f_{g, a, b}^n$ lies in $\mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$.
+\item (\textup{Universal algebraicity.}) Without any restriction on $b \ge 1$, there exists a polynomial $P(T) \in (\mathbb{Z}[U, V])[T]$ such that for every $k \in (0, 1)$, the specialized polynomial $P_{u_1, v_1}(T) \in \mathbb{R}[T]$ obtained by setting $(U, V) = (\theta_{00}(q(k)), \theta_{01}(q(k)))$ is nonzero and satisfies $P_{u_1, v_1}(g(a K(k)/b; k)) = 0$.
+\end{enumerate}
+\end{theorem}
+
+Notice a subtle arithmetic feature in Table 1: at denominator $b = 6$, $\mathrm{dn}(a K/6; k)$ and $\mathrm{sc}(a K/6; k)$ require only $\mathbb{Q}(\sqrt{3})$ even though they combine levels $2$ and $3$, because the $\sqrt{2}$ factors in $\mathrm{sn}(K/2)$ and $\mathrm{cn}(K/2)$ appear only through $\mathrm{sn}(K/2)^2 = u_1^2 / (2 u_2^2)$ and $\mathrm{sn}(K/2)\,\mathrm{cn}(K/2) = u_1 v_1 / (2 u_2^2)$, both of which are $\mathbb{Q}$-thetanull-rational; by contrast, $\mathrm{sn}(a K/6; k)$ and $\mathrm{cn}(a K/6; k)$ genuinely require the full biquadratic field $\mathbb{Q}(\sqrt{2}, \sqrt{3})$, as do $\mathrm{dn}(a K/12; k)$ and $\mathrm{sc}(a K/12; k)$.
+
+\subsection{Architecture of the proofs and organization}
+
+The proofs combine four self-contained ingredients. In Section 2 we construct the complex two-variable Jacobi theta functions on the upper half-plane $\mathcal{H} = \{\tau \in \mathbb{C} : \mathrm{Im}(\tau) > 0\}$, prove the Jacobi triple product, Euler's odd-even product identities, Riemann's four theta addition relations, Landen's six thetanull identities (including Jacobi's quartic identity $u_1^4 = v_1^4 + \theta_{10}(q)^4$), Jacobi's derivative formula $\theta_{11}'(0, \tau) = \pi\,\theta_{00}(0, \tau)\,\theta_{01}(0, \tau)\,\theta_{10}(0, \tau)$, Jacobi's elliptic inversion theorem and theta-quotient formulas for $\mathrm{sn}$, $\mathrm{cn}$, and $\mathrm{dn}$, the elliptic addition theorems, and the exact real level-set characterizations. In Section 3 we establish cyclotomic Euler-product factorizations for $\theta_{\alpha\beta}(r, \tau)$ at $r = 1/6$ and pairwise products at $r \in \{1/10, 3/10, 1/5, 2/5\}$, combine them with Riemann's addition relations and the $\tau \mapsto \tau + 1$ transport law to prove Theorems 1.1 and 1.2, and present high-precision numerical verification in Table 2. In Section 4 we prove the constructive positive half of Theorems 1.3, 1.5, and 1.6(1) across all twelve functions and all admissible pairs $(a, b)$, with exact minimal coefficient fields $K_{\min}(g, a/b)$. In Section 5 we establish the modular obstruction engine: via Poisson summation and an elementary Gauss-sum reindexing $G(c^2, 0; C) = G(1, 0; C)$ avoiding quadratic reciprocity, matrices $\gamma = \bigl(\begin{smallmatrix} A & B \\ \kappa & c^2 \end{smallmatrix}\bigr) \in \mathrm{SL}_2(\mathbb{Z})$ with $8 \mid B$ and $8 b N d \mid \kappa$ scale all three thetanulls by the identical factor $(\kappa \sigma + c^2)^{1/2}$ while mapping $E_g(a/b, N \gamma(\sigma))$ to $E_g(a c^2 / b, N \sigma)$; homogeneous Vandermonde separation across an infinite sequence $\kappa = t L$ then forces $g(a c^2 K/b; k)^n = g(a K/b; k)^n$ for all $\gcd(c, L) = 1$, and Chinese remainder lifting with the three prime witnesses $c_0 \in \{3, 5, 7\}$ collapses the surviving denominators to $\{1, 2, 3, 4, 5, 6, 12\}$ and cuts out the exact admissibility sets of Table 1, proving Theorems 1.3, 1.4, and the necessity half of Theorem 1.6(1) (with minimal explicit matrix witnesses tabulated in Table 3). In Section 6 we prove the quadratic field tower separations and use $q \to 0^+$ power-series extraction (including the first-order coefficient of $\mathrm{dn}$) together with Chebyshev descent to establish Theorem 1.5. In Section 7 we prove universal division-polynomial algebraicity (Theorem 1.6(2)) via polynomial even-multiplication recurrences and M\"obius transformations over $\mathbb{Z}[k^2]$. Section 8 summarizes the Lean formalization in Tables~\ref{tab:decls-defs} and~\ref{tab:decls-thms}.
+
+\section{Analytic Foundations: Jacobi Theta Functions and Elliptic Inversion}
+
+\subsection{Complex theta functions, the Jacobi triple product, and Euler products}
+
+For $z \in \mathbb{C}$ and $\tau \in \mathcal{H}$, starting from the holomorphic two-variable theta series
+\begin{equation}
+\theta_{00}(z, \tau) = \sum_{n \in \mathbb{Z}} \exp\bigl(2 \pi i n z + \pi i n^2 \tau\bigr), \qquad \theta_{01}(z, \tau) = \theta_{00}(z + 1/2, \tau), \tag{22}
+\end{equation}
+
+we define the remaining two characteristics by
+\begin{equation}
+\begin{aligned}
+\theta_{10}(z, \tau) &= \exp\left(\frac{\pi i \tau}{4} + \pi i z\right) \theta_{00}\left(z + \frac{\tau}{2}, \tau\right), \\
+\theta_{11}(z, \tau) &= -i \exp\left(\frac{\pi i \tau}{4} + \pi i z\right) \theta_{00}\left(z + \frac{1}{2} + \frac{\tau}{2}, \tau\right).
+\end{aligned} \tag{23}
+\end{equation}
+
+These satisfy the periodicity and quasi-periodicity relations $\theta_{00}(z + 1, \tau) = \theta_{00}(z, \tau)$, $\theta_{00}(z + \tau, \tau) = e^{-\pi i (\tau + 2 z)} \theta_{00}(z, \tau)$, the half-period shifts
+\begin{equation}
+\begin{aligned}
+\theta_{00}(z + 1/2, \tau) &= \theta_{01}(z, \tau), & \theta_{01}(z + 1/2, \tau) &= \theta_{00}(z, \tau), \\
+\theta_{11}(z + 1/2, \tau) &= \theta_{10}(z, \tau), & \theta_{10}(z + 1/2, \tau) &= -\theta_{11}(z, \tau),
+\end{aligned} \tag{24}
+\end{equation}
+
+parity ($\theta_{00}, \theta_{01}, \theta_{10}$ even in $z$; $\theta_{11}$ odd in $z$), and modular $S$-transformation
+\begin{equation}
+\theta_{00}\left(\frac{z}{\tau}, -\frac{1}{\tau}\right) = (-i \tau)^{1/2} \exp\left(\frac{\pi i z^2}{\tau}\right) \theta_{00}(z, \tau) \qquad (\tau \in \mathcal{H}), \tag{25}
+\end{equation}
+
+where $w^{1/2} = \exp(\frac{1}{2}\log w)$ denotes the principal square root (for $\tau = i y$ with $y > 0$, $(-i \tau)^{1/2} = \sqrt{y}$). Write $E(q) = \prod_{n=1}^{\infty} (1 - q^n)$ for the Euler product on the open unit disk $|q| < 1$.
+
+\begin{proposition}[Jacobi triple product and thetanull Euler representations]
+For all $q, \zeta \in \mathbb{C}$ with $|q| < 1$ and $\zeta \ne 0$,
+\begin{equation}
+\prod_{n=0}^{\infty} (1 - q^{2 n + 2})(1 + \zeta q^{2 n + 1})(1 + \zeta^{-1} q^{2 n + 1}) = \sum_{n \in \mathbb{Z}} \zeta^n q^{n^2}, \tag{26}
+\end{equation}
+
+with absolute convergence on both sides. Moreover, for every $|q| < 1$, $E(q) \ne 0$ and
+\begin{equation}
+\prod_{n=0}^{\infty} (1 - q^{2 n + 1}) = \frac{E(q)}{E(q^2)}, \qquad \prod_{n=1}^{\infty} (1 + q^n) = \frac{E(q^2)}{E(q)}, \qquad \prod_{n=0}^{\infty} (1 + q^{2 n + 1}) = \frac{E(q^2)^2}{E(q) E(q^4)}. \tag{27}
+\end{equation}
+
+For $\tau \in \mathcal{H}$ with $q = e^{\pi i \tau}$ ($|q| < 1$) and $z \in \mathbb{C}$, the products for $\theta_{01}(z, \tau)$ and $\theta_{11}(z, \tau)$ read
+\begin{equation}
+\theta_{01}(z, \tau) = E(q^2) \prod_{n=0}^{\infty} \bigl(1 - 2 \cos(2 \pi z)\,q^{2 n + 1} + q^{4 n + 2}\bigr), \tag{28}
+\end{equation}
+\begin{equation}
+\theta_{11}(z, \tau) = 2 e^{\pi i \tau / 4} \sin(\pi z)\,E(q^2) \prod_{n=0}^{\infty} \bigl(1 - 2 \cos(2 \pi z)\,q^{2 n + 2} + q^{4 n + 4}\bigr), \tag{29}
+\end{equation}
+
+and at $z = 0$ one has the Euler-quotient formulas
+\begin{equation}
+\theta_{01}(0, \tau) = \frac{E(q)^2}{E(q^2)}, \qquad \theta_{00}(0, \tau) = \frac{E(q^2)^5}{E(q)^2 E(q^4)^2}, \qquad \theta_{10}(0, \tau) = 2 e^{\pi i \tau / 4}\,\frac{E(q^4)^2}{E(q^2)}. \tag{30}
+\end{equation}
+
+In particular, for all $w \in (0, 1)$ and $y > 0$ with $w = e^{-\pi y}$, the real products $\theta_{00}(w)$, $\theta_{01}(w)$, and $\theta_{10}(w)$ in (3)--(5) are strictly positive, agree with their series expansions, and coincide in $\mathbb{C}$ with $\theta_{00}(0, i y)$, $\theta_{01}(0, i y)$, and $\theta_{10}(0, i y)$; furthermore, $\theta_{\alpha\beta}(x, \tau) \ne 0$ for $(\alpha, \beta) \in \{(0, 0), (0, 1)\}$ and all $x \in \mathbb{R}$, $\tau \in \mathcal{H}$, while $\theta_{10}(0, \tau) \ne 0$.
+\end{proposition}
+
+\begin{proof}
+Define $P(q, \zeta) = \prod_{n=0}^{\infty} (1 + \zeta q^{2 n + 1})(1 + \zeta^{-1} q^{2 n + 1})$ and $S(q, \zeta) = \sum_{n \in \mathbb{Z}} \zeta^n q^{n^2}$ for $|q| < 1$ and $\zeta \ne 0$. Shifting the index $n \mapsto n + 1$ in the first factor and $n \mapsto n - 1$ in the second yields the functional equation $P(q, q^2 \zeta) = (\zeta q)^{-1} P(q, \zeta)$, matching $S(q, q^2 \zeta) = (\zeta q)^{-1} S(q, \zeta)$. Setting $F(q) = \prod_{n=0}^{\infty} (1 - q^{2 n + 2})$, the finite $N$-factor approximation $F_N(q) P_N(q, \zeta) = \sum_{k=-N}^N c_{N, k}(q) \zeta^k$ satisfies the recurrence relation matching the bilateral $q$-binomial expansion, so $F(q) P(q, \zeta) = c_0(q) S(q, \zeta)$ with $c_0(q)$ independent of $\zeta$. Following Jacobi and Frobenius, specializing $\zeta = i$ removes the odd-index terms of $S(q, i) = \sum_{m \in \mathbb{Z}} (-1)^m q^{4 m^2} = S(q^4, -1)$, while pairing $(1 + i q^{2 n + 1})(1 - i q^{2 n + 1}) = 1 + q^{4 n + 2}$ and regrouping even and odd indices gives $F(q) P(q, i) = F(q^4) P(q^4, -1) = c_0(q^4) S(q^4, -1)$. For $|q|$ small, $S(q^4, -1) \ne 0$, whence $c_0(q) = c_0(q^4) = \dots = \lim_{r \to \infty} c_0(q^{4^r}) = c_0(0) = 1$, and analytic continuation extends $c_0(q) = 1$ to the whole disk $|q| < 1$, proving (26).
+
+In (27), separating $E(q)$ into even and odd exponents gives the first identity; multiplying $\prod_{n \ge 1} (1 + q^n)$ by $E(q)$ yields $E(q^2)$, giving the second; and splitting $\prod_{n \ge 1} (1 + q^n)$ into odd exponents and $\prod_{m \ge 1} (1 + q^{2 m}) = E(q^4)/E(q^2)$ yields the third. Substituting $\zeta = -e^{2 \pi i z}$ and $\zeta = -q e^{2 \pi i z}$ into (26) and pairing $(1 - u e^{2 \pi i z})(1 - u e^{-2 \pi i z}) = 1 - 2 \cos(2 \pi z)\,u + u^2$ yields (28) and (29) (using $e^{\pi i z} - e^{-\pi i z} = 2 i \sin(\pi z)$ for $\theta_{11}$), and substituting (27) at $z = 0$ (together with $\zeta = e^{2 \pi i z}$ for $\theta_{00}$ and $\zeta = q e^{2 \pi i z}$ for $\theta_{10}$) yields (30), the real product-series identities (3)--(5), strict positivity on $(0, 1)$, and nonvanishing of $\theta_{00}(x, \tau)$, $\theta_{01}(x, \tau)$, and $\theta_{10}(0, \tau)$ since every factor in the triple products is nonzero for $|q| < 1$ and $x \in \mathbb{R}$.
+\end{proof}
+
+\subsection{Riemann's theta addition relations, Landen's transformation, and Jacobi's derivative identity}
+
+\begin{proposition}[Riemann addition, Landen doubling, and Jacobi derivative identity]\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (\textup{Riemann addition relations.}) For all $z, w \in \mathbb{C}$ and $\tau \in \mathcal{H}$, with $\vartheta_{\alpha\beta}(u) = \theta_{\alpha\beta}(u, \tau)$ and $\vartheta_{\alpha\beta} = \theta_{\alpha\beta}(0, \tau)$,
+\begin{equation}
+\vartheta_{11}(z + w)\,\vartheta_{01}(z - w)\,\vartheta_{00}\,\vartheta_{10} = \vartheta_{11}(z)\,\vartheta_{01}(z)\,\vartheta_{10}(w)\,\vartheta_{00}(w) + \vartheta_{10}(z)\,\vartheta_{00}(z)\,\vartheta_{11}(w)\,\vartheta_{01}(w), \tag{31}
+\end{equation}
+\begin{equation}
+\vartheta_{10}(z + w)\,\vartheta_{01}(z - w)\,\vartheta_{01}\,\vartheta_{10} = \vartheta_{10}(z)\,\vartheta_{01}(z)\,\vartheta_{10}(w)\,\vartheta_{01}(w) - \vartheta_{11}(z)\,\vartheta_{00}(z)\,\vartheta_{11}(w)\,\vartheta_{00}(w), \tag{32}
+\end{equation}
+\begin{equation}
+\vartheta_{00}(z + w)\,\vartheta_{01}(z - w)\,\vartheta_{01}\,\vartheta_{00} = \vartheta_{00}(z)\,\vartheta_{01}(z)\,\vartheta_{00}(w)\,\vartheta_{01}(w) - \vartheta_{11}(z)\,\vartheta_{10}(z)\,\vartheta_{11}(w)\,\vartheta_{10}(w), \tag{33}
+\end{equation}
+together with the paired $(z + w, z - w)$ specializations
+\begin{equation}
+\vartheta_{11}(z + w)\,\vartheta_{01}(z - w) - \vartheta_{11}(z - w)\,\vartheta_{01}(z + w) = \frac{2\,\vartheta_{10}(z)\,\vartheta_{00}(z)\,\vartheta_{11}(w)\,\vartheta_{01}(w)}{\vartheta_{00}\,\vartheta_{10}}, \tag{34}
+\end{equation}
+\begin{equation}
+\vartheta_{11}(z + w)\,\vartheta_{01}(z - w) + \vartheta_{11}(z - w)\,\vartheta_{01}(z + w) = \frac{2\,\vartheta_{11}(z)\,\vartheta_{01}(z)\,\vartheta_{10}(w)\,\vartheta_{00}(w)}{\vartheta_{00}\,\vartheta_{10}}. \tag{35}
+\end{equation}
+\item (\textup{Landen identities and Jacobi's quartic relation.}) For every $w \in (0, 1)$,
+\begin{equation}
+\begin{gathered}
+\theta_{00}(w)\,\theta_{01}(w) = \theta_{01}(w^2)^2, \\
+\theta_{00}(w)^2 + \theta_{01}(w)^2 = 2\,\theta_{00}(w^2)^2, \qquad \theta_{00}(w)^2 - \theta_{01}(w)^2 = 2\,\theta_{10}(w^2)^2,
+\end{gathered} \tag{36}
+\end{equation}
+\begin{equation}
+\begin{gathered}
+\theta_{00}(w) + \theta_{01}(w) = 2\,\theta_{00}(w^4), \qquad \theta_{00}(w) - \theta_{01}(w) = 2\,\theta_{10}(w^4), \\
+\theta_{00}(w)^4 = \theta_{01}(w)^4 + \theta_{10}(w)^4.
+\end{gathered} \tag{37}
+\end{equation}
+\item (\textup{Jacobi's derivative identity.}) For every $\tau \in \mathcal{H}$, $\partial_z \theta_{11}(0, \tau) = \pi\,\theta_{00}(0, \tau)\,\theta_{01}(0, \tau)\,\theta_{10}(0, \tau)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Applying the parity change of variables $(m, n) \mapsto (m + n, m - n)$ on $\mathbb{Z}^2$ to the double series of $\theta_{\alpha\beta}(u, \tau)\,\theta_{\gamma\delta}(v, \tau)$, one obtains the level-$2$ doubling relations expressing products at $(u, v)$ as two-term sums of products at $(u + v, u - v)$ with period $2 \tau$, notably
+\begin{equation}
+\theta_{00}(u, \tau)\,\theta_{00}(v, \tau) + \theta_{01}(u, \tau)\,\theta_{01}(v, \tau) = 2\,\theta_{00}(u + v, 2 \tau)\,\theta_{00}(u - v, 2 \tau), \tag{38}
+\end{equation}
+
+and its $\tau/2$-shifted counterpart for $\theta_{10}$ and $\theta_{11}$. Evaluating the resulting quadratic relations among the two-dimensional space of level-$2$ theta functions yields first the square identity $\vartheta_{01}(z + w)\,\vartheta_{01}(z - w)\,\vartheta_{01}^2 = \vartheta_{01}(z)^2\,\vartheta_{01}(w)^2 - \vartheta_{11}(z)^2\,\vartheta_{11}(w)^2$ and the two-variable relations (31)--(33) via logarithmic differentiation and the half-period shifts (24); subtracting and adding (31) with $w$ replaced by $-w$ (using oddness of $\vartheta_{11}$ and evenness of $\vartheta_{00}, \vartheta_{01}, \vartheta_{10}$) yields (34)--(35).
+
+For Landen's identities on $w = e^{-\pi y}$ ($y > 0$, $\tau = i y$), the first relation in (36) follows immediately from (30) since $E(w^2)^5 / [E(w)^2 E(w^4)^2] \cdot E(w)^2 / E(w^2) = [E(w^2)^2 / E(w^4)]^2$; the second is (38) at $u = v = 0$; adding and subtracting the series (3) and (4) extracts even and odd indices $n = 2 m$ and $n = 2 m + 1$, giving the first two identities of (37). Moreover, (30) yields $\theta_{10}(w)^2 = 2\,\theta_{00}(w^2)\,\theta_{10}(w^2)$ immediately upon cancelling Euler products. Applying the first two relations of (37) at $w^{1/2}$ and multiplying gives $\theta_{00}(w^{1/2})^2 - \theta_{01}(w^{1/2})^2 = 4\,\theta_{00}(w^2)\,\theta_{10}(w^2) = 2\,\theta_{10}(w)^2$, which at $w^2$ is the third identity of (36). Finally, multiplying the second and third identities of (36) yields $\theta_{00}(w)^4 - \theta_{01}(w)^4 = 4\,\theta_{00}(w^2)^2\,\theta_{10}(w^2)^2 = \theta_{10}(w)^4$, completing (37).
+
+For (3), differentiating (29) at $z = 0$ (by locally uniform convergence of $\prod_{n \ge 0} (1 - 2 \cos(2 \pi z) q^{2 n + 2} + q^{4 n + 4})$, whose value at $z = 0$ is $E(q^2)^2$) yields the value $\partial_z \theta_{11}(0, \tau) = 2 \pi e^{\pi i \tau / 4} E(q^2)^3$, which equals $\pi\,\theta_{00}(0, \tau)\,\theta_{01}(0, \tau)\,\theta_{10}(0, \tau)$ by multiplying the three formulas in (30).
+\end{proof}
+
+\subsection{Elliptic inversion, theta quotients, addition laws, and level sets}
+
+\begin{proposition}[Jacobi inversion, theta quotients, addition laws, and level sets]
+Let $k \in (0, 1)$, $k' = \sqrt{1 - k^2} \in (0, 1)$, $K = K(k) > 0$, and $q = q(k) \in (0, 1)$. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (\textup{Nome bijection and modulus identities.}) The map $k \mapsto q(k)$ is a strictly increasing bijection from $(0, 1)$ onto $(0, 1)$, and
+\begin{equation}
+k = \frac{\theta_{10}(q)^2}{\theta_{00}(q)^2}, \qquad k' = \frac{\theta_{01}(q)^2}{\theta_{00}(q)^2}, \qquad K(k) = \frac{\pi}{2}\,\theta_{00}(q)^2. \tag{39}
+\end{equation}
+\item (\textup{Theta-quotient representations.}) If $q = e^{-\pi y}$ ($y > 0$) and $\tau = i y \in \mathcal{H}$, then for every $r \in \mathbb{R}$,
+\begin{equation}
+\mathrm{sn}(r K; k) = \frac{\theta_{00}(0, \tau)\,\theta_{11}(r/2, \tau)}{\theta_{10}(0, \tau)\,\theta_{01}(r/2, \tau)}, \;\;
+\mathrm{cn}(r K; k) = \frac{\theta_{01}(0, \tau)\,\theta_{10}(r/2, \tau)}{\theta_{10}(0, \tau)\,\theta_{01}(r/2, \tau)}, \;\;
+\mathrm{dn}(r K; k) = \frac{\theta_{01}(0, \tau)\,\theta_{00}(r/2, \tau)}{\theta_{00}(0, \tau)\,\theta_{01}(r/2, \tau)}. \tag{40}
+\end{equation}
+\item (\textup{Pythagorean, addition, and symmetry laws.}) For all $u, v \in \mathbb{R}$, $\mathrm{sn}^2 + \mathrm{cn}^2 = 1$, $\mathrm{dn}^2 + k^2 \mathrm{sn}^2 = 1$, $\mathrm{dn}(u; k) > 0$, $\Delta(u, v) := 1 - k^2 \mathrm{sn}(u; k)^2 \mathrm{sn}(v; k)^2 > 0$,
+\begin{equation}
+\mathrm{sn}(u + v; k) = \frac{\mathrm{sn}(u)\,\mathrm{cn}(v)\,\mathrm{dn}(v) + \mathrm{sn}(v)\,\mathrm{cn}(u)\,\mathrm{dn}(u)}{\Delta(u, v)}, \tag{41}
+\end{equation}
+\begin{equation}
+\mathrm{cn}(u + v; k) = \frac{\mathrm{cn}(u)\,\mathrm{cn}(v) - \mathrm{sn}(u)\,\mathrm{dn}(u)\,\mathrm{sn}(v)\,\mathrm{dn}(v)}{\Delta(u, v)}, \tag{42}
+\end{equation}
+\begin{equation}
+\mathrm{dn}(u + v; k) = \frac{\mathrm{dn}(u)\,\mathrm{dn}(v) - k^2 \mathrm{sn}(u)\,\mathrm{cn}(u)\,\mathrm{sn}(v)\,\mathrm{cn}(v)}{\Delta(u, v)}, \tag{43}
+\end{equation}
+and $\mathrm{sn}(K - u) = \mathrm{cn}(u)/\mathrm{dn}(u)$, $\mathrm{cn}(K - u) = k' \mathrm{sn}(u)/\mathrm{dn}(u)$, $\mathrm{dn}(K - u) = k'/\mathrm{dn}(u)$, $\mathrm{sn}(u + 2 K) = -\mathrm{sn}(u)$, $\mathrm{cn}(u + 2 K) = -\mathrm{cn}(u)$, $\mathrm{dn}(u + 2 K) = \mathrm{dn}(u)$, with $\mathrm{sn}(u), \mathrm{cn}(u) > 0$ for $u \in (0, K)$.
+\item (\textup{Exact real level sets.}) For all $r_1, r_2 \in \mathbb{R}$:
+\begin{itemize}[leftmargin=1.6em]
+\item $\mathrm{sn}(r_1 K; k) = \mathrm{sn}(r_2 K; k)$ if and only if $r_1 - r_2 \in 4 \mathbb{Z}$ or $r_1 + r_2 - 2 \in 4 \mathbb{Z}$;
+\item $\mathrm{cn}(r_1 K; k) = \mathrm{cn}(r_2 K; k)$ if and only if $r_1 - r_2 \in 4 \mathbb{Z}$ or $r_1 + r_2 \in 4 \mathbb{Z}$;
+\item $\mathrm{dn}(r_1 K; k) = \mathrm{dn}(r_2 K; k)$ if and only if $r_1 - r_2 \in 2 \mathbb{Z}$ or $r_1 + r_2 \in 2 \mathbb{Z}$;
+\item when $r_1, r_2 \notin 1 + 2 \mathbb{Z}$, $\mathrm{sc}(r_1 K; k) = \mathrm{sc}(r_2 K; k)$ if and only if $r_1 - r_2 \in 2 \mathbb{Z}$.
+\end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For fixed $y > 0$ ($\tau = i y$, $w = e^{-\pi y}$), define $k(y) = \theta_{10}(w)^2 / \theta_{00}(w)^2 \in (0, 1)$ (using $\theta_{00}(w)^4 = \theta_{01}(w)^4 + \theta_{10}(w)^4$), so $\sqrt{1 - k(y)^2} = \theta_{01}(w)^2 / \theta_{00}(w)^2$, and set $S(u)$, $C(u)$, $D(u)$ to be the right-hand sides of (40) with $r = 2 u / (\pi \theta_{00}(w)^2)$. The two-variable square relations among $\theta_{\alpha\beta}(x, i y)$ yield $S(u)^2 + C(u)^2 = 1$ and $D(u)^2 + k(y)^2 S(u)^2 = 1$, with $S(u) \in (0, 1)$ and $C(u), D(u) > 0$ for $0 < u < K_0 := \frac{\pi}{2} \theta_{00}(w)^2$. Differentiating $S(u)$ and evaluating the Wronskian $\theta_{11}'(x)\,\theta_{01}(x) - \theta_{11}(x)\,\theta_{01}'(x) = \theta_{11}'(0)\,\theta_{00}(0)^{-1}\,\theta_{10}(0)^{-1}\,\theta_{01}(0)\,\theta_{10}(x)\,\theta_{00}(x)$ via (34) divided by $w \to 0$ and Proposition 2.2(3) gives $S'(u) = C(u) D(u)$. Consequently $\varphi(u) = \arcsin(S(u))$ satisfies $\varphi'(u) = D(u) = \sqrt{1 - k(y)^2 \sin^2 \varphi(u)}$ on $(0, K_0)$, so $\frac{d}{du} F(\varphi(u), k(y)) = 1$, giving $F(\varphi(u), k(y)) = u$ for $u \in [0, K_0]$ and $K(k(y)) = K_0 = \frac{\pi}{2} \theta_{00}(w)^2$ as $u \to K_0^-$. Applying the modular $S$-transformation (25) to $\tau' = i/y$ interchanges $\theta_{10}$ and $\theta_{01}$ while multiplying $\theta_{00}(0, i y)$ by $\sqrt{y}$, so $k(1/y) = \sqrt{1 - k(y)^2}$ and $K(k(1/y)) = \frac{\pi}{2} y\,\theta_{00}(w)^2 = y K(k(y))$, whence $q(k(y)) = e^{-\pi y} = w$. Because $k \mapsto K(k)$ is strictly increasing on $(0, 1)$ (by strict pointwise monotonicity of the integrand on $(0, \pi/2)$), $k \mapsto q(k)$ is strictly increasing; as $y$ ranges over $(0, \infty)$, $q(k(y)) = e^{-\pi y}$ covers $(0, 1)$, so every $k \in (0, 1)$ has the form $k(y)$ for a unique $y > 0$. This proves (39) and (40) on $[0, K]$, and the half-period shifts (24) extend (40) to all $r \in \mathbb{R}$.
+
+The addition formulas (41)--(43) follow directly by substituting (40) into Riemann's relations (31)--(33) and dividing by the corresponding relation for $\theta_{01}((r_1 + r_2)/2)\,\theta_{01}((r_1 - r_2)/2)$, which satisfies $\Delta(r_1 K, r_2 K) = \theta_{01}((r_1 + r_2)/2)\,\theta_{01}((r_1 - r_2)/2)\,\theta_{01}(0)^2 / [\theta_{01}(r_1/2)^2\,\theta_{01}(r_2/2)^2] > 0$. Finally, since $\mathrm{am}(\cdot; k)$ is strictly increasing with $\mathrm{am}(u + 2 K; k) = \mathrm{am}(u; k) + \pi$ and $\mathrm{am}(-u; k) = -\mathrm{am}(u; k)$, the functions $\mathrm{sn}(\cdot; k)$, $\mathrm{cn}(\cdot; k)$, $\mathrm{dn}(\cdot; k)$, and $\mathrm{sc}(\cdot; k)$ are strictly monotone on their fundamental intervals $[-K, K]$, $[0, 2 K]$, $[0, K]$, and $(-K, K)$ respectively, and their reflection and period symmetries yield all four level-set equivalences in (4).
+\end{proof}
+
+\section{First-Principles Proofs of the Level-2, Level-3, Level-4, and Level-5 Identities}
+
+\subsection{Unitary nome-sign transport and cyclotomic Euler products}
+
+Two structural lemmas unify the level-$3$ and level-$5$ derivations and eliminate duplicate computation between $\theta_{01}$ and $\theta_{00}$. First, replacing $\tau = i y$ by $\tau + 1$ flips the sign of $q = e^{\pi i \tau} \mapsto -q$: for every odd integer $n = 2 m + 1$, $\theta_{01}(0, n(\tau + 1)) = \theta_{00}(0, n \tau) = \theta_{00}(q^n)$, whereas for every $r \in \mathbb{R}$, the transformation of (40) under $\tau \mapsto \tau + 1$ (combined with (24) and $K$-complementation) gives
+\begin{equation}
+\mathrm{cn}\bigl((1 - r) K; k\bigr) = \frac{\theta_{00}(0, \tau + 1)}{\theta_{10}(0, \tau + 1)}\,\frac{\theta_{11}(r/2, \tau + 1)}{\theta_{01}(r/2, \tau + 1)}, \quad \mathrm{sn}\bigl((1 - r) K; k\bigr) = \frac{\theta_{01}(0, \tau + 1)}{\theta_{10}(0, \tau + 1)}\,\frac{\theta_{10}(r/2, \tau + 1)}{\theta_{01}(r/2, \tau + 1)}. \tag{44}
+\end{equation}
+
+Thus every upper-half-plane identity expressing the $\theta_{01}$-quotients at $(r, \tau)$ in terms of $\theta_{01}(0, n \tau)$ ($n$ odd) and $E(q^{2 d})$ automatically yields the dual $\theta_{00}$-identity for $((1 - r) K, k)$ upon substituting $\tau \mapsto \tau + 1$ (since $(-q)^{2 d} = q^{2 d}$).
+
+\begin{lemma}[Cyclotomic Euler-product collapse]
+Let $|q| < 1$, let $p \ge 1$ be an integer, and let $F : \mathbb{C} \to \mathbb{C}$ be such that $\prod_{n \ge 0} F(q^{2 n + 1})$ and $\prod_{n \ge 0} F(q^{2 n + 2})$ converge.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item If $F(u)(1 + u) = 1 + u^p$ for all $u \in \mathbb{C}$, then
+\begin{equation}
+\prod_{n=0}^{\infty} F(q^{2 n + 1}) = \frac{E(q) E(q^4) E(q^{2 p})^2}{E(q^2)^2 E(q^p) E(q^{4 p})}, \qquad \prod_{n=0}^{\infty} F(q^{2 n + 2}) = \frac{E(q^2) E(q^{4 p})}{E(q^4) E(q^{2 p})}. \tag{45}
+\end{equation}
+\item If $F(u)(1 - u) = 1 - u^p$ for all $u \in \mathbb{C}$, then
+\begin{equation}
+\prod_{n=0}^{\infty} F(q^{2 n + 1}) = \frac{E(q^2) E(q^p)}{E(q) E(q^{2 p})}, \qquad \prod_{n=0}^{\infty} F(q^{2 n + 2}) = \frac{E(q^{2 p})}{E(q^2)}. \tag{46}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Multiply the left-hand sides of (45) by $\prod_{n \ge 0} (1 + q^{2 n + 1})$ and $\prod_{n \ge 1} (1 + q^{2 n})$, and those of (46) by $\prod_{n \ge 0} (1 - q^{2 n + 1})$ and $\prod_{n \ge 1} (1 - q^{2 n})$; the resulting right-hand sides have the same form with $q$ replaced by $q^p$, and dividing by the nonzero Euler-quotient evaluations in (27) produces (45) and (46).
+\end{proof}
+
+\subsection{Level 3 and level 5: proof of Theorem 1.1 and the level-3/5 clauses of Theorem 1.2}
+
+\begin{namedproof}[Proof of Theorem 1.1 and Theorem 1.2(2),(4)]
+Let $k \in (0, 1)$, $K = K(k)$, $q = q(k) = e^{-\pi t} \in (0, 1)$ ($t > 0$), and keep $\tau \in \mathcal{H}$ general (with $\tilde{q} = e^{\pi i \tau}$) before specializing to $\tau = i t$ and $\tau = i t + 1$.
+
+\textbf{Step 1 (Level $3$).} Because $2 \cos(\pi/3) = 1$, $2 \cos(2 \pi/3) = -1$, $\sin(\pi/6) = 1/2$, and $\sin(\pi/3) = \sqrt{3}/2$, applying Lemma 3.1 with $p = 3$ to $F_+(u) = 1 - u + u^2 = (1 + u^3)/(1 + u)$ and $F_-(u) = 1 + u + u^2 = (1 - u^3)/(1 - u)$ in (28)--(29) (using $\theta_{00}(z, \tau) = \theta_{01}(1/2 - z, \tau)$ and $\theta_{10}(z, \tau) = \theta_{11}(1/2 - z, \tau)$) gives the four exact Euler products at $z = 1/6$:
+\begin{equation}
+\theta_{01}(1/6, \tau) = \frac{E(\tilde{q}) E(\tilde{q}^4) E(\tilde{q}^6)^2}{E(\tilde{q}^2) E(\tilde{q}^3) E(\tilde{q}^{12})}, \qquad \theta_{00}(1/6, \tau) = \frac{E(\tilde{q}^2)^2 E(\tilde{q}^3)}{E(\tilde{q}) E(\tilde{q}^6)}, \tag{47}
+\end{equation}
+\begin{equation}
+\theta_{11}(1/6, \tau) = e^{\pi i \tau / 4}\,\frac{E(\tilde{q}^2)^2 E(\tilde{q}^{12})}{E(\tilde{q}^4) E(\tilde{q}^6)}, \qquad \theta_{10}(1/6, \tau) = \sqrt{3}\,e^{\pi i \tau / 4}\,E(\tilde{q}^6). \tag{48}
+\end{equation}
+
+In Riemann's identity (34), set $z = 1/3$ and $w = 1/6$, so $z + w = 1/2$ and $z - w = 1/6$. Using $\vartheta_{11}(1/2) = \vartheta_{10}$, $\vartheta_{01}(1/2) = \vartheta_{00}$, $\vartheta_{10}(1/3) = \vartheta_{11}(1/6)$, and $\vartheta_{00}(1/3) = \vartheta_{01}(1/6)$, equation (34) becomes $\vartheta_{10}\,\vartheta_{01}(1/6) - \vartheta_{00}\,\vartheta_{11}(1/6) = 2\,\vartheta_{01}(1/6)\,\vartheta_{11}(1/6)^2 / (\vartheta_{00}\,\vartheta_{10})$, or equivalently
+\begin{equation}
+1 - \frac{\vartheta_{00}}{\vartheta_{10}}\,\frac{\vartheta_{11}(1/6)}{\vartheta_{01}(1/6)} = \frac{2\,\vartheta_{01}(1/6)\,\vartheta_{11}(1/6)^2}{\vartheta_{00}\,\vartheta_{10}^2}. \tag{49}
+\end{equation}
+
+Substituting (30), (47), and (48) into (49) and into $\frac{\vartheta_{01}}{\vartheta_{10}}\frac{\vartheta_{10}(1/6)}{\vartheta_{01}(1/6)}$, every Euler factor cancels identically to leave the master linear level-$3$ relation
+\begin{equation}
+\frac{\theta_{01}(0, \tau)}{\theta_{10}(0, \tau)}\,\frac{\theta_{10}(1/6, \tau)}{\theta_{01}(1/6, \tau)} = \sqrt{3}\,\frac{\theta_{01}(0, 3 \tau)}{\theta_{01}(0, \tau)}\left(1 - \frac{\theta_{00}(0, \tau)}{\theta_{10}(0, \tau)}\,\frac{\theta_{11}(1/6, \tau)}{\theta_{01}(1/6, \tau)}\right). \tag{50}
+\end{equation}
+
+Evaluating (50) at $\tau = i t$ gives $\mathrm{cn}(K/3) = \sqrt{3}\,(v_3 / v_1)(1 - \mathrm{sn}(K/3))$, while evaluating (50) at $\tau = i t + 1$ via (44) gives $\mathrm{sn}(2 K/3) = \sqrt{3}\,(u_3 / u_1)(1 - \mathrm{cn}(2 K/3))$. For any $s, c \in \mathbb{R}$ with $s^2 + c^2 = 1$, $c > 0$ (so $s \ne 1$), and $c = \sqrt{3}\,(b/a)(1 - s)$ ($a, b > 0$), squaring gives $a^2(1 - s^2) = 3 b^2(1 - s)^2$, so dividing by $1 - s$ yields $s = (3 b^2 - a^2)/(3 b^2 + a^2)$ and $c = 2 \sqrt{3}\,a b / (3 b^2 + a^2)$, with $3 b^2 + a^2 > 0$. Applying this to $(s, c, a, b) = (\mathrm{sn}(K/3), \mathrm{cn}(K/3), v_1, v_3)$ and $(\mathrm{cn}(2 K/3), \mathrm{sn}(2 K/3), u_1, u_3)$ immediately gives the second equality of (6), the first equality of (7), and both formulas of (16).
+
+Next, equating $\mathrm{sn}(2 K/3) = \mathrm{cn}(K/3)/\mathrm{dn}(K/3)$ with the duplication formula (41) at $u = v = K/3$ and cancelling $\mathrm{cn}(K/3) > 0$ gives $2\,\mathrm{sn}(K/3)\,\mathrm{dn}(K/3)^2 = 1 - k^2 \mathrm{sn}(K/3)^4$, from which (42) gives the classical level-$3$ linear relation $\mathrm{sn}(K/3) + \mathrm{cn}(2 K/3) = 1$. Subtracting $\mathrm{cn}(2 K/3) = (3 u_3^2 - u_1^2)/(3 u_3^2 + u_1^2)$ and $\mathrm{sn}(K/3) = (3 v_3^2 - v_1^2)/(3 v_3^2 + v_1^2)$ from $1$ yields the remaining two identities $\mathrm{sn}(K/3) = 2 u_1^2 / (3 u_3^2 + u_1^2)$ and $\mathrm{cn}(2 K/3) = 2 v_1^2 / (3 v_3^2 + v_1^2)$ of (6)--(7). Finally, substituting (30) and (47) into the third formula of (40) at $r = 1/3$, $\tau = i t$ yields $\mathrm{dn}(K/3) = [E(q)^2 / E(q^2)] [E(q^3)^2 / E(q^6)] / \bigl([E(q^2)^2 / E(q^4)] [E(q^6)^2 / E(q^{12})]\bigr) = v_1 v_3 / (v_2 v_6)$, and then $\mathrm{dn}(2 K/3) = k' / \mathrm{dn}(K/3) = (v_1^2 / u_1^2) (v_2 v_6) / (v_1 v_3) = v_1^3 v_6 / (v_2^3 v_3)$ upon substituting Landen's relation $u_1 v_1 = v_2^2$ from (36), proving (17).
+
+\textbf{Step 2 (Level $5$).} Since $\cos(\pi/5) = (1 + \sqrt{5})/4$ and $\cos(2 \pi/5) = (\sqrt{5} - 1)/4$, the pairs $(a_1, b_1) = (2 \cos(\pi/5), 2 \cos(3 \pi/5))$ and $(a_2, b_2) = (2 \cos(2 \pi/5), 2 \cos(4 \pi/5))$ satisfy $a_1 + b_1 = 1$, $a_1 b_1 = -1$ and $a_2 + b_2 = -1$, $a_2 b_2 = -1$, together with $4 \sin(\pi/10) \sin(3 \pi/10) = 1$ and $4 \sin(\pi/5) \sin(2 \pi/5) = \sqrt{5}$. Consequently, $(1 - a_1 u + u^2)(1 - b_1 u + u^2) = 1 - u + u^2 - u^3 + u^4 = (1 + u^5)/(1 + u)$ and $(1 - a_2 u + u^2)(1 - b_2 u + u^2) = 1 + u + u^2 + u^3 + u^4 = (1 - u^5)/(1 - u)$. Applying Lemma 3.1 with $p = 5$ to the pairwise products of (28) and (29) yields
+\begin{equation}
+\begin{aligned}
+\theta_{01}(1/10, \tau)\,\theta_{01}(3/10, \tau) &= \frac{E(\tilde{q}) E(\tilde{q}^4) E(\tilde{q}^{10})^2}{E(\tilde{q}^5) E(\tilde{q}^{20})}, \\
+\theta_{11}(1/10, \tau)\,\theta_{11}(3/10, \tau) &= e^{\pi i \tau / 2}\,\frac{E(\tilde{q}^2)^3 E(\tilde{q}^{20})}{E(\tilde{q}^4) E(\tilde{q}^{10})},
+\end{aligned} \tag{51}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+\theta_{01}(1/5, \tau)\,\theta_{01}(2/5, \tau) &= \frac{E(\tilde{q}^2)^3 E(\tilde{q}^5)}{E(\tilde{q}) E(\tilde{q}^{10})}, \\
+\theta_{11}(1/5, \tau)\,\theta_{11}(2/5, \tau) &= \sqrt{5}\,e^{\pi i \tau / 2}\,E(\tilde{q}^2) E(\tilde{q}^{10}).
+\end{aligned} \tag{52}
+\end{equation}
+
+Write $S_r(\tau) = \frac{\theta_{00}(0, \tau)}{\theta_{10}(0, \tau)}\frac{\theta_{11}(r/2, \tau)}{\theta_{01}(r/2, \tau)}$. Setting $z = 1/5$ and $w = 1/10$ in Riemann's paired identities (34) and (35) (so $z + w = 3/10$ and $z - w = 1/10$, and using $\vartheta_{10}(1/5) = \vartheta_{11}(3/10)$, $\vartheta_{00}(1/5) = \vartheta_{01}(3/10)$, $\vartheta_{10}(1/10) = \vartheta_{11}(2/5)$, $\vartheta_{00}(1/10) = \vartheta_{01}(2/5)$) and substituting (30) and (51)--(52) yields the two exact level-$5$ identities
+\begin{equation}
+\begin{gathered}
+S_{3/5}(\tau) - S_{1/5}(\tau) = \frac{E(\tilde{q}^2)^5 E(\tilde{q}^{20})}{2\,E(\tilde{q}^4)^5 E(\tilde{q}^{10})}, \\
+S_{3/5}(\tau) + S_{1/5}(\tau) = \sqrt{5}\,\frac{\theta_{01}(0, 5 \tau)}{\theta_{01}(0, \tau)}\,\bigl(S_{3/5}(\tau) - S_{1/5}(\tau)\bigr).
+\end{gathered} \tag{53}
+\end{equation}
+
+Write $s_1 = \mathrm{sn}(K/5)$, $s_3 = \mathrm{sn}(3 K/5)$, $c_2 = \mathrm{cn}(2 K/5)$, and $c_4 = \mathrm{cn}(4 K/5)$, all strictly positive on $(0, 1)$, and let $x = \sqrt{5}\,v_5 / v_1$, $y = \sqrt{5}\,u_5 / u_1$, and $D_5 = 5 v_{10}^2 / v_2^2 - 1$. Notice that the first right-hand side of (53) involves only even powers of $\tilde{q}$ and is therefore invariant under $\tau \mapsto \tau + 1$. Specializing (53) to $\tau = i t$ and to $\tau = i t + 1$ (via (44)) yields
+\begin{equation}
+c_2 - c_4 = s_3 - s_1, \qquad s_3 + s_1 = x\,(s_3 - s_1), \qquad c_2 + c_4 = y\,(c_2 - c_4). \tag{54}
+\end{equation}
+
+Applying Landen's identity $u_m v_m = v_{2 m}^2$ at $m = 1$ and $m = 5$ gives $x y = 5 u_5 v_5 / (u_1 v_1) = 5 v_{10}^2 / v_2^2$, hence $D_5 = x y - 1$. On the other hand, applying the addition laws (41) and (43) to $(2 K/5) \pm (K/5)$ together with $c_2 = s_3\,\mathrm{dn}(2 K/5)$, $c_4 = k' s_1 / \mathrm{dn}(K/5)$, and $k' = \mathrm{dn}(3 K/5)\,\mathrm{dn}(2 K/5)$ yields the bilinear relation
+\begin{equation}
+s_3 c_4 + s_1 c_2 = s_3 - s_1. \tag{55}
+\end{equation}
+
+Since $s_1, s_3, c_2, c_4 > 0$, equation (55) shows immediately that $\Delta_5 := s_3 - s_1 > 0$. Expanding $(x y - 1) \Delta_5^2 = (s_3 + s_1)(c_2 + c_4) - (s_3 - s_1)(c_2 - c_4) = 2(s_3 c_4 + s_1 c_2) = 2 \Delta_5$ via (54) and (55) and dividing by $\Delta_5 > 0$ gives $D_5 \Delta_5 = 2$, hence $D_5 > 0$ and $\Delta_5 = 2 / D_5$. Solving the linear system (54) gives $s_1 = (x - 1)/D_5$, $s_3 = (x + 1)/D_5$, $c_2 = (y + 1)/D_5$, and $c_4 = (y - 1)/D_5$, proving (8) and (9), as well as $x > 1$ and $y > 1$ since $s_1, c_4 > 0$. Finally, $K$-complementation gives $\mathrm{dn}(2 K/5) = c_2 / s_3 = (y + 1)/(x + 1)$, $\mathrm{dn}(4 K/5) = c_4 / s_1 = (y - 1)/(x - 1)$, $\mathrm{dn}(K/5) = k' / \mathrm{dn}(4 K/5) = k'(x - 1)/(y - 1)$, and $\mathrm{dn}(3 K/5) = k' / \mathrm{dn}(2 K/5) = k'(x + 1)/(y + 1)$, proving (20).
+\end{namedproof}
+
+\subsection{Level 2 and level 4: completion of Theorem 1.2 and numerical check}
+
+\begin{namedproof}[Proof of Theorem 1.2(1),(3)]
+Let $k \in (0, 1)$, $q = q(k)$, and $K = K(k)$. At $u = K/2$, $K$-complementation yields $\mathrm{dn}(K/2)^2 = k' = v_1^2 / u_1^2$, so $\mathrm{dn}(K/2) = v_1 / u_1$ by positivity; next $\mathrm{cn}(K/2) = \mathrm{sn}(K/2)\,\mathrm{dn}(K/2) = (v_1 / u_1)\,\mathrm{sn}(K/2)$, whence $\mathrm{sc}(K/2) = u_1 / v_1$, and substituting into $\mathrm{sn}(K/2)^2 + \mathrm{cn}(K/2)^2 = 1$ with Landen's identity $u_1^2 + v_1^2 = 2 u_2^2$ gives $\mathrm{sn}(K/2)^2 = u_1^2 / (2 u_2^2)$, hence $\mathrm{sn}(K/2) = u_1 / (\sqrt{2}\,u_2)$ and $\mathrm{cn}(K/2) = v_1 / (\sqrt{2}\,u_2)$, proving (15).
+
+For level $4$, from the duplication formulas (42)--(43) and the Pythagorean relations we have for any $v$ with $\mathrm{cn}(v) > 0$ the bisection identities
+\begin{equation}
+\mathrm{dn}(v)^2 = \frac{\mathrm{dn}(2 v) + \mathrm{cn}(2 v)}{1 + \mathrm{cn}(2 v)}, \qquad \bigl(\mathrm{sc}(v)\,\mathrm{dn}(v)\bigr)^2 = \frac{1 - \mathrm{cn}(2 v)}{1 + \mathrm{cn}(2 v)}. \tag{56}
+\end{equation}
+
+Define $\alpha, \beta$ by (13). From (36), $u_1^2 - v_1^2 = 2\,\theta_{10}(q^2)^2 > 0$ and $u_2^2 - v_2^2 = 2\,\theta_{10}(q^4)^2 > 0$, so $u_1 > v_1$ and $u_2 > v_2$, whence $\beta > 0$. Moreover, using $(u_1 - v_1)^2 = u_1^2 + v_1^2 - 2 u_1 v_1 = 2(u_2^2 - v_2^2)$, we compute $\alpha \beta = (u_1 - v_1)^2 - 2(u_2 - v_2)^2 = 4 v_2 (u_2 - v_2) > 0$, so $\alpha > 0$ as well, together with $\alpha^2 = 2(u_2 - v_2)\bigl(2 u_2 - \sqrt{2}(u_1 - v_1)\bigr)$ and $\beta^2 = 2(u_2 - v_2)\bigl(2 u_2 + \sqrt{2}(u_1 - v_1)\bigr)$. Evaluating (56) at $v = K/4$ using (15) yields
+\begin{equation}
+\mathrm{dn}\left(\frac{K}{4}; k\right)^2 = \frac{v_1}{u_1}\,\frac{\sqrt{2}\,u_2 + u_1}{\sqrt{2}\,u_2 + v_1} = \frac{v_1^2 \beta^2}{u_1^2 \alpha^2}, \tag{57}
+\end{equation}
+
+verified by cross-multiplying and substituting $u_1^2 + v_1^2 = 2 u_2^2$, whence $\mathrm{dn}(K/4) = v_1 \beta / (u_1 \alpha)$ and $\mathrm{dn}(3 K/4) = k' / \mathrm{dn}(K/4) = v_1 \alpha / (u_1 \beta)$, proving (18). Similarly, $(\sqrt{2}\,u_2 - v_1)(\sqrt{2}\,u_2 + v_1) = 2 u_2^2 - v_1^2 = u_1^2 > 0$ gives $\sqrt{2}\,u_2 - v_1 > 0$, so the second identity of (56) at $v = K/4$ reads $(\mathrm{sc}(K/4)\,\mathrm{dn}(K/4))^2 = (\sqrt{2}\,u_2 - v_1) / (\sqrt{2}\,u_2 + v_1) = (\sqrt{2}\,u_2 - v_1)^2 / u_1^2$. Taking positive square roots and dividing by $\mathrm{dn}(K/4) = v_1 \beta / (u_1 \alpha)$ gives $\mathrm{sc}(K/4) = (\sqrt{2}\,u_2 - v_1) \alpha / (v_1 \beta)$, and $\mathrm{sc}(3 K/4) = 1 / (k'\,\mathrm{sc}(K/4)) = (\sqrt{2}\,u_2 + v_1) \beta / (v_1 \alpha)$, proving (19).
+\end{namedproof}
+
+Table 2 displays ten-decimal-place numerical evaluations of all twenty-two distinct division values covered by Theorems 1.1 and 1.2 (including both dual expressions in (6) and (7)) at the benchmark moduli $k = 1/2$ ($K = 1.6857503548$, $q = 0.0179723870$, $u_1 = 1.0359449827$, $v_1 = 0.9640554346$) and $k = 4/5$ ($K = 1.9953027777$, $q = 0.0635103934$, $u_1 = 1.1270533262$, $v_1 = 0.8730117525$). In every row, direct elliptic-integral evaluation and the thetanull rational formula agree to better than $10^{-58}$ at $70$-digit working precision.
+
+\begin{table}[htbp]
+\centering
+\caption{Ten-decimal-place evaluations (rounded to nearest, error at most $0.5 \times 10^{-10}$) of the eight MathOverflow 459259 identities and sixteen companion closed forms at $k = 1/2$ and $k = 4/5$.}
+\label{tab:numerical}
+\small
+\begin{tabular}{@{}lccrr@{}}
+\toprule
+Division value & Equation & Coefficient field & Value at $k = 1/2$ & Value at $k = 4/5$ \\
+\midrule
+$\mathrm{sn}(K/2; k)$ & (15) & $\mathbb{Q}(\sqrt{2})$ & $0.7320508076$ & $0.7905694150$ \\
+$\mathrm{cn}(K/2; k)$ & (15) & $\mathbb{Q}(\sqrt{2})$ & $0.6812500386$ & $0.6123724357$ \\
+$\mathrm{dn}(K/2; k)$ & (15) & $\mathbb{Q}$ & $0.9306048591$ & $0.7745966692$ \\
+$\mathrm{sc}(K/2; k)$ & (15) & $\mathbb{Q}$ & $1.0745699318$ & $1.2909944487$ \\
+$\mathrm{sn}(K/3; k)$ & (6) & $\mathbb{Q}$ & $0.5269411733$ & $0.5945016942$ \\
+$\mathrm{cn}(K/3; k)$ & (16) & $\mathbb{Q}(\sqrt{3})$ & $0.8499017589$ & $0.8040943574$ \\
+$\mathrm{sn}(2 K/3; k)$ & (16) & $\mathbb{Q}(\sqrt{3})$ & $0.8810308431$ & $0.9140957959$ \\
+$\mathrm{cn}(2 K/3; k)$ & (7) & $\mathbb{Q}$ & $0.4730588267$ & $0.4054983058$ \\
+$\mathrm{dn}(K/3; k)$ & (17) & $\mathbb{Q}$ & $0.9646674297$ & $0.8796609294$ \\
+$\mathrm{dn}(2 K/3; k)$ & (17) & $\mathbb{Q}$ & $0.8977450436$ & $0.6820809927$ \\
+$\mathrm{dn}(K/4; k)$ & (18) & $\mathbb{Q}(\sqrt{2})$ & $0.9791445658$ & $0.9274717944$ \\
+$\mathrm{dn}(3 K/4; k)$ & (18) & $\mathbb{Q}(\sqrt{2})$ & $0.8844714397$ & $0.6469199426$ \\
+$\mathrm{sc}(K/4; k)$ & (19) & $\mathbb{Q}(\sqrt{2})$ & $0.4446948488$ & $0.5286569336$ \\
+$\mathrm{sc}(3 K/4; k)$ & (19) & $\mathbb{Q}(\sqrt{2})$ & $2.5966132537$ & $3.1526431619$ \\
+$\mathrm{sn}(K/5; k)$ & (8) & $\mathbb{Q}(\sqrt{5})$ & $0.3293274101$ & $0.3825212583$ \\
+$\mathrm{sn}(3 K/5; k)$ & (8) & $\mathbb{Q}(\sqrt{5})$ & $0.8285204148$ & $0.8725181933$ \\
+$\mathrm{cn}(2 K/5; k)$ & (9) & $\mathbb{Q}(\sqrt{5})$ & $0.7883459124$ & $0.7310751660$ \\
+$\mathrm{cn}(4 K/5; k)$ & (9) & $\mathbb{Q}(\sqrt{5})$ & $0.2891529077$ & $0.2410782310$ \\
+$\mathrm{dn}(K/5; k)$ & (20) & $\mathbb{Q}(\sqrt{5})$ & $0.9863497677$ & $0.9520260457$ \\
+$\mathrm{dn}(2 K/5; k)$ & (20) & $\mathbb{Q}(\sqrt{5})$ & $0.9515105461$ & $0.8378910281$ \\
+$\mathrm{dn}(3 K/5; k)$ & (20) & $\mathbb{Q}(\sqrt{5})$ & $0.9101584920$ & $0.7160835716$ \\
+$\mathrm{dn}(4 K/5; k)$ & (20) & $\mathbb{Q}(\sqrt{5})$ & $0.8780104504$ & $0.6302348583$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Constructive Sufficiency at All Admissible Levels, Minimal Fields, and Even Powers}
+
+\begin{proposition}[Sharp constructive sufficiency]
+For every subfield $F \subseteq \mathbb{R}$, the class $\mathcal{R}_+^{\mathrm{th}}(F)$ is a subring of $\mathbb{R}^{(0, 1)}$ containing $F$, $u_d$, and $v_d$ for all $d \in \mathbb{Z}_{>0}$, $k' = v_1^2 / u_1^2$, and $k^2 = 1 - v_1^4 / u_1^4$, and is closed under division by functions nonvanishing on $(0, 1)$. For every non-pole coprime $(g, a, b)$ with $b \ge 1$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item If $(g, a, b)$ is admissible, then $f_{g, a, b} \in \mathcal{R}_+^{\mathrm{th}}(K_{\min}(g, a/b))$, where $K_{\min}(g, a/b)$ is given by Table 1.
+\item If $b \in \{1, 2, 3, 4, 5, 6, 12\}$, then $f_{g, a, b}^2 \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Subring closure and inversion closure follow by combining two exponent tuples $d^{(1)} \in \mathbb{Z}_{>0}^{m_1}$ and $d^{(2)} \in \mathbb{Z}_{>0}^{m_2}$ via disjoint concatenation in $\mathbb{Z}_{>0}^{m_1 + m_2}$, and the inclusions (12) hold by embedding $F \hookrightarrow \mathbb{R} \hookrightarrow \mathbb{C}$, selecting any $k_0 \in (0, 1)$ (say $k_0 = 1/2$), and converting $d_j \in \mathbb{Z}_{>0}$ to $s_j = d_j \in \mathbb{Q}_{>0}$.
+
+For (1), when $b = 1$, writing $a = 2 m$ or $a = 2 m + 1$ shows that every non-pole value $g(a K; k)$ is constant in $\{0, 1, -1\}$ or equal to $\pm k'$ or $\pm 1/k'$, all lying in $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q})$ since $k' = v_1^2 / u_1^2 > 0$. Assume now $b \ge 2$. By $2 K$-quasi-periodicity and reflection ($u \mapsto -u$), there exist a unique integer $r \in \{1, \dots, b - 1\}$ with $\gcd(r, b) = 1$ and $r \equiv a \pmod{2}$ (obtained by reducing $a$ modulo $2 b$ into $(0, 2 b)$ and replacing $r_0 > b$ by $2 b - r_0$) and signs $\varepsilon_1, \varepsilon_2 \in \{\pm 1\}$ such that $\mathrm{sn}(a K/b) = \varepsilon_1\,\mathrm{sn}(r K/b)$, $\mathrm{cn}(a K/b) = \varepsilon_1 \varepsilon_2\,\mathrm{cn}(r K/b)$, $\mathrm{dn}(a K/b) = \mathrm{dn}(r K/b)$, and $\mathrm{sc}(a K/b) = \varepsilon_2\,\mathrm{sc}(r K/b)$. Moreover, $K_{\min}(g, r/b) = K_{\min}(g, a/b)$ since $r \equiv a \pmod{2}$, and every $f_{g, a, b}$ with $g \in \{\mathrm{ns}, \mathrm{nc}, \mathrm{nd}, \mathrm{cs}\}$ is the reciprocal of a nonvanishing member of $\{\mathrm{sn}, \mathrm{cn}, \mathrm{dn}, \mathrm{sc}\}$ (since $0 < r K/b < K$ guarantees $\mathrm{sn}(r K/b), \mathrm{cn}(r K/b) > 0$), while $g \in \{\mathrm{sd}, \mathrm{ds}, \mathrm{cd}, \mathrm{dc}\}$ differs from $\mathrm{sn}^{\pm 1}$ or $\mathrm{cn}^{\pm 1}$ by a factor of $\mathrm{dn}(a K/b)^{\pm 1}$, and inspection of Table 1 shows $K_{\min}(\mathrm{dn}, a/b) \subseteq K_{\min}(g, a/b)$ for every admissible $(g, a, b)$ in $\mathcal{F}_{\mathrm{sn}} \cup \mathcal{F}_{\mathrm{cn}}$. Finally, $\mathrm{cn}(r K/b) = \mathrm{sn}((b - r) K/b)\,\mathrm{dn}(r K/b)$ reduces $\mathrm{cn}$ to $\mathrm{sn}$ and $\mathrm{dn}$ with exact field preservation (flipping parity when $b \in \{3, 5\}$ is odd and preserving parity when $b \in \{2, 6\}$ is even).
+
+It therefore suffices to verify membership in $\mathcal{R}_+^{\mathrm{th}}(K_{\min})$ for $\mathrm{sn}(r K/b)$, $\mathrm{dn}(r K/b)$, and $\mathrm{sc}(r K/b)$ on coprime $1 \le r < b$:
+\begin{itemize}[leftmargin=1.8em]
+\item At $b \in \{2, 3, 4, 5\}$, every generator is directly given with strictly positive denominator and coefficients in $K_{\min}$ by Theorems 1.1 and 1.2 (for $\mathrm{sc}(K/3)$ and $\mathrm{sc}(2 K/3)$, taking the ratio $\mathrm{sn}/\mathrm{cn}$ from (6)--(7) and (16) lies in $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{3}))$).
+\item At $b = 6$ ($r \in \{1, 5\}$), writing $K/6 = K/2 - K/3$ and $5 K/6 = K/2 + K/3$ in (41) places $\mathrm{sn}(K/6)$ and $\mathrm{sn}(5 K/6)$ in $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}, \sqrt{3}))$ since $\Delta(K/2, \pm K/3) > 0$. For $\mathrm{dn}$ and $\mathrm{sc}$, note two cancellation mechanisms that keep the coefficients inside $\mathbb{Q}(\sqrt{3})$: in (43), writing $\mathrm{dn}(u \pm v) = \bigl(\mathrm{dn}(u)\,\mathrm{dn}(v) \mp k^2 [\mathrm{sn}(u)\,\mathrm{cn}(u)]\,\mathrm{sn}(v)\,\mathrm{cn}(v)\bigr) / (1 - k^2 \mathrm{sn}(u)^2 \mathrm{sn}(v)^2)$, we have $\mathrm{sn}(K/2)^2 = u_1^2 / (2 u_2^2) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q})$ and $\mathrm{sn}(K/2)\,\mathrm{cn}(K/2) = u_1 v_1 / (2 u_2^2) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q})$ while $\mathrm{sn}(K/3), \mathrm{dn}(K/3) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q})$ and $\mathrm{cn}(K/3) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{3}))$, so $\mathrm{dn}(K/6) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{3}))$ and $\mathrm{dn}(5 K/6) = k' / \mathrm{dn}(K/6) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{3}))$. Similarly, dividing (41) by (42) and then dividing numerator and denominator by $\mathrm{cn}(u)\,\mathrm{cn}(v)$ gives the $\mathrm{sc}$-addition law
+\begin{equation}
+\mathrm{sc}(u + v; k) = \frac{\mathrm{sc}(u)\,\mathrm{dn}(v) + \mathrm{sc}(v)\,\mathrm{dn}(u)}{1 - \mathrm{sc}(u)\,\mathrm{dn}(u)\,\mathrm{sc}(v)\,\mathrm{dn}(v)} = \frac{\mathrm{sc}(u)\,\mathrm{cn}(v)\,\mathrm{dn}(v) + \mathrm{sn}(v)\,\mathrm{dn}(u)}{\mathrm{cn}(v) - \mathrm{sc}(u)\,\mathrm{dn}(u)\,\mathrm{sn}(v)\,\mathrm{dn}(v)}, \tag{58}
+\end{equation}
+\end{itemize}
+
+whose denominator is strictly positive whenever $\mathrm{cn}(u), \mathrm{cn}(v), \mathrm{cn}(u + v) > 0$. Applying (58) to $(u, v) = (K/2, K/3)$ with $\mathrm{sc}(K/2), \mathrm{dn}(K/2) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q})$ gives $\mathrm{sc}(5 K/6) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{3}))$, and $\mathrm{sc}(K/6) = 1 / (k'\,\mathrm{sc}(5 K/6)) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{3}))$.
+\begin{itemize}[leftmargin=1.8em]
+\item At $b = 12$ ($r \in \{1, 5, 7, 11\}$), from $\mathrm{dn}(K/4) \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}))$ we obtain $\mathrm{sn}(K/4)^2 = (1 - \mathrm{dn}(K/4)^2)/k^2 \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}))$, and inverting the duplication formula (41) at $u = v = K/4$ gives
+\begin{equation}
+\mathrm{sn}\left(\frac{K}{4}; k\right)\,\mathrm{cn}\left(\frac{K}{4}; k\right) = \frac{\mathrm{sn}(K/2; k)\,\bigl(1 - k^2 \mathrm{sn}(K/4; k)^4\bigr)}{2\,\mathrm{dn}(K/4; k)} \in \mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2})). \tag{59}
+\end{equation}
+
+Combining $(u, v) = (K/4, K/3)$ in (43) (since $K/4 - K/3 = -K/12$ and $K/4 + K/3 = 7 K/12$) places $\mathrm{dn}(K/12)$ and $\mathrm{dn}(7 K/12)$ in $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}, \sqrt{3}))$, and $K$-complementation covers $\mathrm{dn}(11 K/12) = k'/\mathrm{dn}(K/12)$ and $\mathrm{dn}(5 K/12) = k'/\mathrm{dn}(7 K/12)$. Finally, applying (58) to $(u, v) = (K/4, \pm K/3)$ places $\mathrm{sc}(7 K/12)$ and $\mathrm{sc}(K/12) = -\mathrm{sc}(K/4 - K/3)$ in $\mathcal{R}_+^{\mathrm{th}}(\mathbb{Q}(\sqrt{2}, \sqrt{3}))$, and $\mathrm{sc}((12 - r) K/12) = 1/(k'\,\mathrm{sc}(r K/12))$ covers $r = 5$ and $r = 11$.
+\end{itemize}
+
+For (2), whenever $b \in \{1, 2, 3, 4, 5, 6, 12\}$, part (1) gives $d_0 := \mathrm{dn}(a K/b; k) \in \mathcal{R}_+^{\mathrm{th}}(K_{2,3,5})$ with $d_0 > 0$. Since $k^2 = (u_1^4 - v_1^4)/u_1^4 > 0$ on $(0, 1)$, we obtain $\mathrm{sn}(a K/b; k)^2 = (1 - d_0^2)/k^2 \in \mathcal{R}_+^{\mathrm{th}}(K_{2,3,5})$ and $\mathrm{cn}(a K/b; k)^2 = 1 - \mathrm{sn}(a K/b; k)^2 \in \mathcal{R}_+^{\mathrm{th}}(K_{2,3,5})$. Every non-pole $f_{g, a, b}^2$ among the twelve functions is a ratio of two elements of $\{1, \mathrm{sn}^2, \mathrm{cn}^2, \mathrm{dn}^2\}$ with denominator strictly positive on $(0, 1)$, hence belongs to $\mathcal{R}_+^{\mathrm{th}}(K_{2,3,5})$.
+\end{proof}
+
+\section{Modular Obstruction via Gauss-Sum Reindexing and Proofs of Theorems 1.3 and 1.4}
+
+\subsection{Square-diagonal theta transformation without quadratic reciprocity}
+
+To control all twelve Jacobian functions holomorphically on $\mathcal{H}$, define for $r \in \mathbb{R}$ and $\tau \in \mathcal{H}$ the meromorphic theta quotients
+\begin{equation}
+E_{\mathrm{sn}}(r, \tau) = \frac{\theta_{00}(0, \tau)\,\theta_{11}(r/2, \tau)}{\theta_{10}(0, \tau)\,\theta_{01}(r/2, \tau)}, \;\;
+E_{\mathrm{cn}}(r, \tau) = \frac{\theta_{01}(0, \tau)\,\theta_{10}(r/2, \tau)}{\theta_{10}(0, \tau)\,\theta_{01}(r/2, \tau)}, \;\;
+E_{\mathrm{dn}}(r, \tau) = \frac{\theta_{01}(0, \tau)\,\theta_{00}(r/2, \tau)}{\theta_{00}(0, \tau)\,\theta_{01}(r/2, \tau)}, \tag{60}
+\end{equation}
+
+and define $E_g(r, \tau)$ for all twelve $g$ by the corresponding reciprocal or quotient, so that $E_g(r, i y) = g(r K(k); k)$ whenever $q(k) = e^{-\pi y}$ by (40), and $\tau \mapsto E_g(a/b, \tau)$ is holomorphic on all of $\mathcal{H}$ for every non-pole coprime $(g, a, b)$.
+
+For $D \in \mathbb{Z}$ and an integer $C \ge 1$, introduce the quadratic Gauss sum
+\begin{equation}
+G(D, C) = \sum_{s=0}^{C - 1} \exp\left(\frac{\pi i D s^2}{C}\right). \tag{61}
+\end{equation}
+
+\begin{lemma}[Uniform square-diagonal transformation law]
+Let $A, B, C, c \in \mathbb{Z}$ satisfy $C > 0$, $2 \mid B$, $2 \mid C$, and $A c^2 - B C = 1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For all $z \in \mathbb{C}$ and $\tau \in \mathcal{H}$, putting $\gamma(\tau) = (A \tau + B)/(C \tau + c^2) \in \mathcal{H}$,
+\begin{equation}
+\theta_{00}(z, \gamma(\tau)) = (C \tau + c^2)^{1/2} \exp\left(\frac{\pi i C z^2}{C \tau + c^2}\right) \theta_{00}\bigl(z (C \tau + c^2), \tau\bigr), \tag{62}
+\end{equation}
+where $(C \tau + c^2)^{1/2} = \exp(\frac{1}{2}\log(C \tau + c^2))$ is the principal square root (nonvanishing on $\mathcal{H}$ since $\mathrm{Im}(C \tau + c^2) = C\,\mathrm{Im}(\tau) > 0$).
+\item Suppose further that $8 \mid B$ and $8 \mid C$. Then for every $z \in \mathbb{C}$ such that $C z = 2 m$ for some $m \in \mathbb{Z}$, setting $\mu = (C \tau + c^2)^{1/2} \exp(-\pi i C c^2 z^2) \ne 0$, one has simultaneously
+\begin{equation}
+\theta_{\alpha\beta}(z, \gamma(\tau)) = \mu\,\theta_{\alpha\beta}(c^2 z, \tau) \qquad \text{for all }(\alpha, \beta) \in \{(0, 0), (0, 1), (1, 0), (1, 1)\}. \tag{63}
+\end{equation}
+In particular, at $z = 0$ ($m = 0$), $\theta_{\alpha\beta}(0, \gamma(\tau)) = (C \tau + c^2)^{1/2}\,\theta_{\alpha\beta}(0, \tau)$ for all three thetanulls $(\alpha, \beta) \in \{(0, 0), (0, 1), (1, 0)\}$ with the identical multiplier $+1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First establish the general $\Gamma_\theta$-transformation for any $\bigl(\begin{smallmatrix} A & B \\ C & D \end{smallmatrix}\bigr) \in \mathrm{SL}_2(\mathbb{Z})$ with $C > 0$, $2 \mid B$, $2 \mid C$: decompose $\gamma(\tau) = A/C - 1/[C(C \tau + D)]$, split the defining series $\theta_{00}(z, \gamma(\tau))$ over residue classes $n = C l + r$ ($0 \le r < C$, $l \in \mathbb{Z}$), extract $\exp(\pi i A r^2 / C)$ (since $2 \mid C$ and $2 \mid A C$ make $\pi i A(C^2 l^2 + 2 C l r) \in 2 \pi i \mathbb{Z}$), apply the modular $S$-transformation (25) to the inner sum over $l$ at period ratio $i_C(\tau) = -1/[C(C \tau + D)]$, and rearrange the finite inner exponential sum over $r$:
+\begin{equation}
+\begin{aligned}
+\sum_{r=0}^{C - 1} \exp\left(\frac{\pi i (A r^2 + 2 k r)}{C}\right)
+&= \exp\left(-\frac{\pi i D k^2}{C}\right) \sum_{r=0}^{C - 1} \exp\left(\frac{\pi i A (r + D k)^2}{C}\right) \\
+&= \exp\left(-\frac{\pi i D k^2}{C}\right) G(A, C),
+\end{aligned} \tag{64}
+\end{equation}
+
+using $2 k r = 2(A D - B C) k r$, $A D^2 = D + B C D$, $2 \mid B$, and periodicity of $x \mapsto \exp(\pi i A x^2 / C)$ modulo $C$ (since $2 \mid C$). Multiplying by the Gaussian factor $\exp\bigl(\pi i k^2 (C \tau + D)/C\bigr)$ cancels $\exp(\mp \pi i D k^2 / C)$ to leave $\exp(\pi i k^2 \tau)$, giving
+\begin{equation}
+\theta_{00}(z, \gamma(\tau)) = \frac{G(A, C)}{(i C)^{1/2}}\,(C \tau + D)^{1/2} \exp\left(\frac{\pi i C z^2}{C \tau + D}\right) \theta_{00}\bigl(z (C \tau + D), \tau\bigr), \tag{65}
+\end{equation}
+
+where the principal-branch identity $\bigl(i C / (C \tau + D)\bigr)^{-1/2} = (C \tau + D)^{1/2} / (i C)^{1/2}$ holds because $\mathrm{Im}(C \tau + D) > 0$. Setting $D = c^2$, we have $\gcd(c, C) = 1$ (from $A c^2 - B C = 1$), so multiplication by $c$ permutes $\mathbb{Z}/C\mathbb{Z}$; reindexing $G(A, C)$ along $r \equiv c s \pmod{C}$ gives
+\begin{equation}
+G(A, C) = \sum_{s=0}^{C - 1} \exp\left(\frac{\pi i A c^2 s^2}{C}\right) = \sum_{s=0}^{C - 1} \exp\left(\frac{\pi i (1 + B C) s^2}{C}\right) = \sum_{s=0}^{C - 1} \exp\left(\frac{\pi i s^2}{C}\right) = G(1, C), \tag{66}
+\end{equation}
+
+because $2 \mid B$ forces $\pi i B s^2 \in 2 \pi i \mathbb{Z}$. Thus the prefactor $G(A, C)/(i C)^{1/2} = G(1, C)/(i C)^{1/2}$ is independent of $(A, B, c)$ and is evaluated once and for all by applying (65) to the particular matrix $\bigl(\begin{smallmatrix} 1 & 0 \\ C & 1 \end{smallmatrix}\bigr)$ ($A = D = 1$, $B = 0$) at $z = 0$, $\tau = i$, where $\theta_{00}(0, i) > 0$ and the $S$-transformation evaluates $G(1, C)/(i C)^{1/2} = 1$. Substituting into (65) proves (62) without a single appeal to quadratic reciprocity.
+
+For (2), assume $8 \mid B$, $8 \mid C$, and $C z = 2 m$ ($m \in \mathbb{Z}$), and note that $c$ is odd (since $2 \mid C$ and $A c^2 - B C = 1$), hence $c^2 \equiv 1 \pmod{8}$. Writing $z(C \tau + c^2) = c^2 z + 2 m \tau$ and applying the lattice quasi-periodicity $\theta_{00}(w + k \tau, \tau) = \exp(-\pi i (k^2 \tau + 2 k w))\,\theta_{00}(w, \tau)$ with $k = 2 m$ cancels $\pi i C z^2 / (C \tau + c^2) - \pi i (4 m^2 \tau + 4 m c^2 z) = -\pi i C c^2 z^2$, yielding (63) for $\theta_{00}$. Replacing $z$ by $z + 1/2$ (so $C(z + 1/2) = 2(m + C/4)$ with $C/4$ even since $8 \mid C$, while $c^2(z + 1/2) = c^2 z + 1/2 + (c^2 - 1)/2$ with $(c^2 - 1)/2 \in 4 \mathbb{Z}$) and noticing that the extra phase $-\pi i C c^2 (z + 1/4) = -\pi i (2 m c^2 + (C/8) \cdot 2 c^2) \in 2 \pi i \mathbb{Z}$ equals $1$ yields (63) for $\theta_{01}$. Applying (23) and (62) to $z + \gamma(\tau)/2$ and $z + 1/2 + \gamma(\tau)/2$ (where $8 \mid B$ annihilates $\exp(\pi i B / 4) = 1$, $8 \mid C$ makes the $\tau$-shift integral with even parity, and $A c^2 \equiv 1 \pmod{8}$ makes $A \equiv 1 \pmod{8}$) produces the identical factor $\mu$ for $\theta_{10}$ and $\theta_{11}$, proving (63).
+\end{proof}
+
+\begin{corollary}[Simultaneous scaling of fractional-nome thetanulls and division-value action]
+Let $g$ be any Glaisher--Jacobi function, $a \in \mathbb{Z}$, and $b, N \in \mathbb{Z}_{>0}$. Suppose $A, B, \kappa, c \in \mathbb{Z}$ satisfy $\kappa > 0$, $8 \mid B$, and $A c^2 - B \kappa = 1$, and let $\sigma \in \mathcal{H}$ and $\gamma(\sigma) = (A \sigma + B)/(\kappa \sigma + c^2) \in \mathcal{H}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For every integer $d \ge 1$ with $8 d \mid \kappa$ and every $(\alpha, \beta) \in \{(0, 0), (0, 1), (1, 0)\}$,
+\begin{equation}
+\theta_{\alpha\beta}\bigl(0, d\,\gamma(\sigma)\bigr) = (\kappa \sigma + c^2)^{1/2}\,\theta_{\alpha\beta}(0, d \sigma). \tag{67}
+\end{equation}
+\item If $8 b N \mid \kappa$, then
+\begin{equation}
+E_g\left(\frac{a}{b}, N\,\gamma(\sigma)\right) = E_g\left(\frac{a c^2}{b}, N \sigma\right). \tag{68}
+\end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (1), write $\kappa = d C'$ with $8 \mid C'$ and note that $\bigl(\begin{smallmatrix} A & d B \\ C' & c^2 \end{smallmatrix}\bigr) \in \mathrm{SL}_2(\mathbb{Z})$ satisfies $8 \mid d B$, $8 \mid C'$, $C'(d \sigma) + c^2 = \kappa \sigma + c^2$, and $d\,\gamma(\sigma) = (A(d \sigma) + d B)/(C'(d \sigma) + c^2)$, so Lemma 5.1(2) at $z = 0$ and $\tau = d \sigma$ gives (67). For (2), write $\kappa = 8 b N q_0$ and set $C' = 8 b q_0$, so $\kappa = N C'$, $8 \mid C'$, and for $z = a/(2 b)$ we have $C' z = 2(2 q_0 a) \in 2 \mathbb{Z}$. Applying Lemma 5.1(2) at $\tau = N \sigma$ transforms all four numerators and denominators in (60) at $r = a/b$ by the same nonzero factors $(\kappa \sigma + c^2)^{1/2}$ and $\mu$, which cancel completely in $E_{\mathrm{sn}}$, $E_{\mathrm{cn}}$, and $E_{\mathrm{dn}}$ (and hence in all twelve $E_g$) to give (68).
+\end{proof}
+
+\subsection{Homogeneous Vandermonde weight separation and arithmetic square-residue law}
+
+\begin{proposition}[Galois--modular square-multiplication invariance]
+Let $(g, a, b)$ be non-pole with $b \ge 1$ and $\gcd(a, b) = 1$, and let $n \ge 0$ be an integer. If $f_{g, a, b}^n \in \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$, then there exists an integer $L \ge 1$ divisible by $2 b$ such that for every $c \in \mathbb{Z}$ with $\gcd(c, L) = 1$ and every $k \in (0, 1)$,
+\begin{equation}
+g\left(\frac{a c^2 K(k)}{b}; k\right)^n = g\left(\frac{a K(k)}{b}; k\right)^n. \tag{69}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Suppose $Q(w_s(k))\,f_{g, a, b}(k)^n = P(w_s(k))$ for all $k \in (0, 1)$, with $s = (s_1, \dots, s_m) \in \mathbb{Q}_{>0}^m$, $P, Q \in \mathbb{C}[X_1, \dots, X_{3 m}]$, and $Q(w_s(k_0)) \ne 0$ for some $k_0 \in (0, 1)$. Clear denominators of $s_1, \dots, s_m$ by choosing a common positive denominator $N \in \mathbb{Z}_{>0}$ so that $u_j := N s_j \in \mathbb{Z}_{>0}$ for every $j \in \{1, \dots, m\}$, and define the holomorphic vector $V : \mathcal{H} \to \mathbb{C}^{3 m}$ by $V(\sigma) = \bigl(\theta_{00}(0, u_j \sigma), \theta_{01}(0, u_j \sigma), \theta_{10}(0, u_j \sigma)\bigr)_{j=1}^m$. Define the holomorphic function
+\begin{equation}
+\Phi(\sigma) = Q(V(\sigma))\,E_g(a/b, N \sigma)^n - P(V(\sigma)) \qquad (\sigma \in \mathcal{H}). \tag{70}
+\end{equation}
+
+For every $t > 0$, choosing $k \in (0, 1)$ with $q(k) = e^{-\pi N t}$ (Proposition 2.3(1)) gives $V(i t) = w_s(k)$ and $E_g(a/b, N i t) = f_{g, a, b}(k)$, so $\Phi(i t) = 0$. Since $\mathcal{H}$ is open and connected and the positive imaginary axis $\{i t : t > 0\}$ accumulates in $\mathcal{H}$, the identity principle for holomorphic functions forces $\Phi(\sigma) = 0$ for every $\sigma \in \mathcal{H}$.
+
+Now define the positive modulus $L = 8 b N \prod_{j=1}^m u_j$, which is divisible by $8 b N$ (hence by $2 b$) and by $8 u_j$ for every $j$. Let $c \in \mathbb{Z}$ satisfy $\gcd(c, L) = 1$ (note $c$ is odd since $8 \mid L$), and let $k \in (0, 1)$ with $q(k) = e^{-\pi N t_0}$ ($t_0 > 0$). Put $\sigma_0 = i t_0$; because $\sigma \mapsto Q(V(\sigma))$ is holomorphic and not identically zero (it is nonzero at the point $i t_*$ corresponding to $k_0$), every neighborhood of $\sigma_0$ contains points $\sigma \in \mathcal{H}$ with $Q(V(\sigma)) \ne 0$. Fix any such $\sigma \in \mathcal{H}$.
+
+For each integer $j \ge 0$, define $\kappa_j = (1 + j c^2) L > 0$. Since $\gcd(c, L) = 1$ and $\gcd(1 + j c^2, c^2) = 1$, we have $\gcd(8 \kappa_j, c^2) = 1$ (as $c$ is odd), so B\'ezout's identity yields integers $A_j, B_j' \in \mathbb{Z}$ with $A_j c^2 - (8 B_j') \kappa_j = 1$. Setting $B_j = 8 B_j'$ and $\gamma_j(\sigma) = (A_j \sigma + B_j)/(\kappa_j \sigma + c^2) \in \mathcal{H}$, Corollary 5.2 applies for every $j \ge 0$: setting $w_j = (\kappa_j \sigma + c^2)^{1/2}$, we have $V(\gamma_j(\sigma)) = w_j V(\sigma)$ and $E_g(a/b, N \gamma_j(\sigma)) = E_g(a c^2 / b, N \sigma)$. Decomposing $P = \sum_{e=0}^{M - 1} P_e$ and $Q = \sum_{e=0}^{M - 1} Q_e$ into homogeneous components of total degree $e$, the identity $\Phi(\gamma_j(\sigma)) = 0$ reads
+\begin{equation}
+\sum_{e=0}^{M - 1} \Bigl(Q_e(V(\sigma))\,E_g(a c^2 / b, N \sigma)^n - P_e(V(\sigma))\Bigr)\,w_j^e = 0 \qquad (j = 0, 1, 2, \dots). \tag{71}
+\end{equation}
+
+The sequence $j \mapsto w_j$ is injective because $w_{j_1} = w_{j_2}$ implies $w_{j_1}^2 = w_{j_2}^2$, hence $\kappa_{j_1} \sigma = \kappa_{j_2} \sigma$, so $(j_1 - j_2) c^2 L\,\mathrm{Im}(\sigma) = 0$ and $j_1 = j_2$. Therefore the polynomial $\sum_{e=0}^{M - 1} \alpha_e T^e \in \mathbb{C}[T]$ vanishes at infinitely many points $w_j$ and is identically zero: $Q_e(V(\sigma))\,E_g(a c^2 / b, N \sigma)^n = P_e(V(\sigma))$ for every $0 \le e < M$. Summing over $e$ gives $Q(V(\sigma))\,E_g(a c^2 / b, N \sigma)^n = P(V(\sigma)) = Q(V(\sigma))\,E_g(a/b, N \sigma)^n$, and cancelling $Q(V(\sigma)) \ne 0$ gives $E_g(a c^2 / b, N \sigma)^n = E_g(a/b, N \sigma)^n$. Passing to the limit $\sigma \to \sigma_0 = i t_0$ by continuity of $E_g$ (noting that $(g, a c^2, b)$ is also non-pole since $\gcd(a c^2, b) = 1$ and $a c^2 \equiv a \pmod{2}$) yields (69).
+\end{proof}
+
+\begin{lemma}[Arithmetic classification of square-trivial moduli]
+Let $b, L \in \mathbb{Z}_{>0}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For every integer $m \ge 1$ and every $c_0 \in \mathbb{Z}$ with $\gcd(c_0, m) = 1$, there exists $c \in \mathbb{Z}$ such that $c \equiv c_0 \pmod{m}$ and $\gcd(c, L) = 1$.
+\item If $2 b \mid c^2 - 1$ or $2 b \mid c^2 + 1$ for every $c \in \mathbb{Z}$ with $\gcd(c, L) = 1$, then $b \in \{1, 2, 3, 4, 5, 6, 12\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), let $P_0$ be the product of the distinct prime divisors of $L$ that do not divide $m$. Then $\gcd(m, P_0) = 1$, so by B\'ezout's identity there exists $c \equiv c_0 \pmod{m}$ with $c \equiv 1 \pmod{P_0}$. No prime $p \mid L$ can divide $c$: if $p \mid m$, then $p \mid c$ would give $p \mid c_0$, contradicting $\gcd(c_0, m) = 1$; if $p \nmid m$, then $p \mid P_0$ and $c \equiv 1 \pmod{p}$. Thus $\gcd(c, L) = 1$.
+
+For (2), for any divisor $d \mid b$ and any $c_0 \in \mathbb{Z}$ with $\gcd(c_0, 2 d) = 1$, lifting $c_0$ via (1) to $c \equiv c_0 \pmod{2 d}$ with $\gcd(c, L) = 1$ gives $c^2 \equiv c_0^2 \pmod{2 d}$, whence $2 d \mid c_0^2 - 1$ or $2 d \mid c_0^2 + 1$. First, if $p \mid b$ is a prime with $p \ge 7$, then $\gcd(3, 2 p) = 1$, so $2 p$ divides $3^2 - 1 = 8$ or $3^2 + 1 = 10$, impossible since $2 p \ge 14$. Hence every prime factor of $b$ lies in $\{2, 3, 5\}$, so $b = 2^i 3^j 5^l$ for some $i, j, l \ge 0$. Applying the criterion to five minimal forbidden divisors eliminates every exponent outside $\{1, 2, 3, 4, 5, 6, 12\}$:
+\begin{itemize}[leftmargin=1.8em]
+\item $d = 8$, $c_0 = 3$: $\gcd(3, 16) = 1$ and $16 \nmid 8, 10$, so $8 \nmid b$ and $i \le 2$;
+\item $d = 9$, $c_0 = 5$: $\gcd(5, 18) = 1$ and $18 \nmid 24, 26$, so $9 \nmid b$ and $j \le 1$;
+\item $d = 25$, $c_0 = 3$: $\gcd(3, 50) = 1$ and $50 \nmid 8, 10$, so $25 \nmid b$ and $l \le 1$;
+\item $d = 10$, $c_0 = 3$: $\gcd(3, 20) = 1$ and $20 \nmid 8, 10$, so $10 \nmid b$ and $\min(i, l) = 0$;
+\item $d = 15$, $c_0 = 7$: $\gcd(7, 30) = 1$ and $30 \nmid 48, 50$, so $15 \nmid b$ and $\min(j, l) = 0$.
+\end{itemize}
+
+If $l = 1$, then $i = j = 0$ and $b = 5$; if $l = 0$, then $i \in \{0, 1, 2\}$ and $j \in \{0, 1\}$, giving $b \in \{1, 2, 3, 4, 6, 12\}$.
+\end{proof}
+
+\subsection{Proofs of Theorems 1.3, 1.4, and 1.6(1)}
+
+\begin{namedproof}[Proof of Theorems 1.3, 1.4, and 1.6(1)]
+Let $(g, a, b)$ be non-pole with $b \ge 1$ and $\gcd(a, b) = 1$, and let $n \ge 1$ be an integer with $f_{g, a, b}^n \in \mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$. Apply Proposition 5.3 to obtain $L \ge 1$ with $2 b \mid L$ such that (69) holds for all $\gcd(c, L) = 1$ and all $k \in (0, 1)$. Fix $k = 1/2 \in (0, 1)$ and let $c \in \mathbb{Z}$ with $\gcd(c, L) = 1$ (so $c$ is odd).
+
+\textbf{Step 1 (Universal even-power constraint $b \in \{1, 2, 3, 4, 5, 6, 12\}$).} Taking absolute values and squaring (69) gives $g(a c^2 K/b; k)^2 = g(a K/b; k)^2$ (since $n \ge 1$ and every real equality $|x|^n = |y|^n$ yields $x^2 = y^2$). Using $\mathrm{sn}^2 + \mathrm{cn}^2 = 1$ and $\mathrm{dn}^2 + k^2 \mathrm{sn}^2 = 1$ (with $0 < k^2 < 1$ and $1 - k^2 > 0$), each of the six functions $\mathrm{sn}^2$, $\mathrm{cn}^2 = 1 - \mathrm{sn}^2$, $\mathrm{dn}^2 = 1 - k^2 \mathrm{sn}^2$, $\mathrm{sc}^2 = \mathrm{sn}^2 / (1 - \mathrm{sn}^2)$, $\mathrm{sd}^2 = \mathrm{sn}^2 / (1 - k^2 \mathrm{sn}^2)$, and $\mathrm{cd}^2 = (1 - \mathrm{sn}^2)/(1 - k^2 \mathrm{sn}^2)$, together with their six reciprocals, is an injective rational function of $\mathrm{sn}^2$, hence recovers $\mathrm{dn}(a c^2 K/b; k) = \mathrm{dn}(a K/b; k)$ (as $\mathrm{dn} > 0$). By Proposition 2.3(4), this forces $2 b \mid a(c^2 - 1)$ or $2 b \mid a(c^2 + 1)$. Since $c$ is odd, both $c^2 - 1$ and $c^2 + 1$ are even, and $\gcd(a, b) = 1$ allows us to cancel $a$ from $b \mid a\bigl((c^2 \mp 1)/2\bigr)$, obtaining $2 b \mid c^2 - 1$ or $2 b \mid c^2 + 1$ for every $\gcd(c, L) = 1$. By Lemma 5.4(2), $b \in \{1, 2, 3, 4, 5, 6, 12\}$. If $n$ is even, this completes the necessity direction.
+
+\textbf{Step 2 (Odd-$n$ refinement across all four families).} Suppose now that $n$ is odd. Since $x \mapsto x^n$ is strictly increasing on $\mathbb{R}$, (69) gives exact signed equality $g(a c^2 K/b; k) = g(a K/b; k)$ for every $\gcd(c, L) = 1$. Taking reciprocals preserves equality, and since $\mathrm{dn}(a c^2 K/b; k) = \mathrm{dn}(a K/b; k) > 0$ already holds by Step 1, equality of $\mathrm{sd}$ or $\mathrm{ds}$ implies equality of $\mathrm{sn}$, while equality of $\mathrm{cd}$ or $\mathrm{dc}$ implies equality of $\mathrm{cn}$. Thus the four families reduce to $g \in \{\mathrm{sn}, \mathrm{cn}, \mathrm{dn}, \mathrm{sc}\}$ (with $\mathrm{cs}$ at $b = 1$, $a$ odd already admissible):
+\begin{itemize}[leftmargin=1.8em]
+\item If $g \in \mathcal{F}_{\mathrm{dn}}$, then $b \in \{1, 2, 3, 4, 5, 6, 12\}$ is already the exact admissibility condition.
+\item If $g \in \mathcal{F}_{\mathrm{sn}}$ (set $\delta = 1$) or $g \in \mathcal{F}_{\mathrm{cn}}$ (set $\delta = 0$), Proposition 2.3(4) and Lemma 5.4(1) imply that for every $c_0 \in \mathbb{Z}$ with $\gcd(c_0, 4 b) = 1$,
+\begin{equation}
+4 b \mid a (c_0^2 - 1) \qquad \text{or} \qquad 4 b \mid a (c_0^2 + 1) - 2 \delta b. \tag{72}
+\end{equation}
+
+At $b = 4$ (where $a$ is odd), taking $c_0 = 3$ ($\gcd(3, 16) = 1$) gives $8 a \equiv 8 \not\equiv 0 \pmod{16}$ and $10 a - 8 \delta \equiv 2 \not\equiv 0 \pmod{8}$, ruling out $b = 4$. At $b = 12$ (where $a$ is odd), taking $c_0 = 5$ ($\gcd(5, 48) = 1$) gives $24 a \equiv 24 \not\equiv 0 \pmod{48}$ and $26 a - 24 \delta \equiv 2 \not\equiv 0 \pmod{8}$, ruling out $b = 12$. At $b = 5$, taking $c_0 = 3$ ($\gcd(3, 20) = 1$) gives $20 \nmid 8 a$ (since $5 \nmid a$), so the second alternative $20 \mid 10(a - \delta)$ must hold, forcing $a \equiv \delta \pmod{2}$: $a$ is odd for $\mathcal{F}_{\mathrm{sn}}$ and even for $\mathcal{F}_{\mathrm{cn}}$. The remaining values $b \in \{1, 2, 3, 6\}$ are all admissible.
+\item If $g \in \mathcal{F}_{\mathrm{sc}}$, it remains only to rule out $b = 5$. Choose $c \equiv 3 \pmod{10}$ with $\gcd(c, L) = 1$ by Lemma 5.4(1). Neither $a/5$ nor $a c^2 / 5$ lies in $1 + 2 \mathbb{Z}$, so Proposition 2.3(4) gives $10 \mid a(c^2 - 1)$. Since $c$ is odd and $\gcd(a, 5) = 1$, this yields $10 \mid c^2 - 1$, contradicting $c^2 - 1 \equiv 8 \pmod{10}$.
+\end{itemize}
+
+Combining Steps 1 and 2 with Proposition 4.1 (and closure of $\mathcal{R}_+^{\mathrm{th}}(F)$ under positive powers together with (12)) proves Theorem 1.6(1) in full, and setting $n = 1$ yields Theorem 1.3 (since $K_{\min}(g, a/b) \subseteq K_{2,3,5}$ in every row of Table 1). Theorem 1.4 is an immediate consequence of Theorem 1.3 because no prime $b \ge 7$ lies in $\{1, 2, 3, 4, 5, 6, 12\}$ and none of the thirteen listed witnesses satisfies the third column of Table 1.
+\end{namedproof}
+
+Table 3 illustrates the modular obstruction explicitly on thirteen minimal non-admissible division values by exhibiting the smallest matrix $\gamma = \bigl(\begin{smallmatrix} A & B \\ C & c_0^2 \end{smallmatrix}\bigr) \in \mathrm{SL}_2(\mathbb{Z})$ with $C > 0$, $8 b \mid C$, and $8 \mid B$ (covering the integer-nome case $N = 1$, $d = 1$), together with the eight-decimal-place values of $g(a K/b; 1/2)$ and its modular image $g(a c_0^2 K/b; 1/2)$ from (68). The exact sign reversals in rows 1--5 and 11 correspond to the strictly quadratic division values of Theorem 1.6(1) ($b \in \{4, 5, 12\}$), whereas the strict magnitude shifts in rows 6--10, 12, and 13 rule out all positive powers $n \ge 1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimal explicit $\mathrm{SL}_2(\mathbb{Z})$ obstruction matrices with $8 b \mid C$, $8 \mid B$, and $D = c_0^2$, and the resulting eight-decimal-place division-value discrepancies (rounded to nearest, error at most $0.5 \times 10^{-8}$) at $k = 1/2$.}
+\label{tab:obstructions}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcclrr@{}}
+\toprule
+Witness & $c_0$ & Matrix $((A, B), (C, c_0^2))$ & Image & $g(a K/b; 1/2)$ & $g(a c_0^2 K/b; 1/2)$ \\
+\midrule
+$\mathrm{sn}(K/4; k)$ & $3$ & $((57, 16), (32, 9))$ & $9 K/4$ & $+0.40632952$ & $-0.40632952$ \\
+$\mathrm{cn}(K/4; k)$ & $3$ & $((57, 16), (32, 9))$ & $9 K/4$ & $+0.91372661$ & $-0.91372661$ \\
+$\mathrm{sn}(2 K/5; k)$ & $3$ & $((249, 56), (40, 9))$ & $18 K/5$ & $+0.61523225$ & $-0.61523225$ \\
+$\mathrm{cn}(K/5; k)$ & $3$ & $((249, 56), (40, 9))$ & $9 K/5$ & $+0.94421579$ & $-0.94421579$ \\
+$\mathrm{sc}(K/5; k)$ & $3$ & $((249, 56), (40, 9))$ & $9 K/5$ & $+0.34878405$ & $-0.34878405$ \\
+$\mathrm{sn}(K/7; k)$ & $3$ & $((249, 40), (56, 9))$ & $9 K/7$ & $+0.23794220$ & $+0.91267317$ \\
+$\mathrm{dn}(K/7; k)$ & $3$ & $((249, 40), (56, 9))$ & $9 K/7$ & $+0.99289772$ & $+0.88980724$ \\
+$\mathrm{dn}(K/8; k)$ & $3$ & $((57, 8), (64, 9))$ & $9 K/8$ & $+0.99453617$ & $+0.87078322$ \\
+$\mathrm{dn}(K/9; k)$ & $5$ & $((553, 192), (72, 25))$ & $25 K/9$ & $+0.99566866$ & $+0.88072924$ \\
+$\mathrm{dn}(K/10; k)$ & $3$ & $((569, 64), (80, 9))$ & $9 K/10$ & $+0.99648334$ & $+0.86908167$ \\
+$\mathrm{sn}(K/12; k)$ & $5$ & $((553, 144), (96, 25))$ & $25 K/12$ & $+0.13990371$ & $-0.13990371$ \\
+$\mathrm{dn}(K/15; k)$ & $7$ & $((529, 216), (120, 49))$ & $49 K/15$ & $+0.99842829$ & $+0.88689091$ \\
+$\mathrm{dn}(K/25; k)$ & $3$ & $((889, 40), (200, 9))$ & $9 K/25$ & $+0.99943256$ & $+0.95953255$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Minimal Real Coefficient Subfields and Nome-Zero Asymptotics}
+
+\begin{lemma}[Degenerate $q \to 0^+$ coefficient extraction]
+Let $F \subseteq \mathbb{R}$ be any subfield and let $f \in \mathcal{R}^{\mathrm{th}}(F)$. Suppose $\varphi : (0, \infty) \to \mathbb{R}$ satisfies $f(k) = \varphi(y)$ whenever $y > 0$, $k \in (0, 1)$, and $q(k) = e^{-\pi y}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item If $\lim_{y \to \infty} \varphi(y) = L_0 \in \mathbb{R}$, then $L_0 \in F$.
+\item If in addition $\lim_{y \to \infty} (\varphi(y) - L_0)\,e^{\pi y} = L_1 \in \mathbb{R}$, then $L_1 \in F$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Define $\mathcal{P}(F)$ to be the set of functions $h : (-1, 1) \to \mathbb{R}$ admitting an everywhere convergent power series $h(w) = \sum_{r=0}^{\infty} c_r w^r$ on $|w| < 1$ with all coefficients $c_r \in F$. By Cauchy multiplication of absolutely convergent power series, $\mathcal{P}(F)$ is an $F$-subalgebra of $\mathbb{R}^{(-1, 1)}$; by (3) and (4), for each integer $d \ge 1$, both series $1 + 2 \sum_{n=1}^{\infty} w^{d n^2}$ and $1 + 2 \sum_{n=1}^{\infty} (-1)^n w^{d n^2}$ belong to $\mathcal{P}(F)$ (since $0, 1, 2, -2 \in \mathbb{Q} \subseteq F$) and restrict to $\theta_{00}(w^d)$ and $\theta_{01}(w^d)$ on $w \in (0, 1)$. Therefore, given a relation $Q(v_d(k)) f(k) = P(v_d(k))$ with polynomials $P, Q \in F[X_1, \dots, X_{2 m}]$ and $Q(v_d(k_0)) \ne 0$, there exist $h_P(w) = \sum_{r=0}^{\infty} a_r w^r$ and $h_Q(w) = \sum_{r=0}^{\infty} b_r w^r$ in $\mathcal{P}(F)$ such that $h_Q(e^{-\pi y})\,\varphi(y) = h_P(e^{-\pi y})$ for every $y > 0$ (using surjectivity of $k \mapsto q(k)$ onto $(0, 1)$) and $h_Q(q(k_0)) \ne 0$.
+
+In particular, not all $b_r$ vanish; let $M = \min\{r \ge 0 : b_r \ne 0\}$, so that $b_M \in F \setminus \{0\}$ and $w^{-M} h_Q(w) = b_M + b_{M + 1} w + O(w^2)$ as $w \to 0^+$. By induction on $r < M$, one obtains $a_r = \lim_{y \to \infty} e^{r \pi y} h_P(e^{-\pi y}) = \lim_{y \to \infty} e^{r \pi y} h_Q(e^{-\pi y})\,\varphi(y) = 0 \cdot L_0 = 0$. Dividing by $e^{-M \pi y}$ and letting $y \to \infty$ gives $a_M = b_M L_0$, so $L_0 = a_M / b_M \in F$ since $a_M, b_M \in F$ and $b_M \ne 0$. Under the additional hypothesis of (2), subtracting $a_M = b_M L_0$ and multiplying by $e^{(M + 1) \pi y}$ yields
+\begin{equation}
+\begin{aligned}
+a_{M + 1} - b_{M + 1} L_0
+&= \lim_{y \to \infty} e^{(M + 1) \pi y} \bigl(h_P(e^{-\pi y}) - L_0\,h_Q(e^{-\pi y})\bigr) \\
+&= \lim_{y \to \infty} \bigl(e^{M \pi y} h_Q(e^{-\pi y})\bigr) \cdot \frac{\varphi(y) - L_0}{e^{-\pi y}} = b_M L_1,
+\end{aligned} \tag{73}
+\end{equation}
+
+whence $L_1 = (a_{M + 1} - b_{M + 1} L_0)/b_M \in F$.
+\end{proof}
+
+\begin{namedproof}[Proof of Theorem 1.5]
+\textbf{Step 1 (Quadratic field tower separations).} By elementary parity and $p$-adic divisibility, none of $n \in \{2, 3, 5, 6, 10, 15, 30\}$ is a square in $\mathbb{N}$, hence $\sqrt{n} \notin \mathbb{Q}$. For any subfield $K \subseteq \mathbb{R}$ and any $d \in \mathbb{Z}_{>0}$ with $\sqrt{d} \notin K$, the quadratic extension $K(\sqrt{d}) = \{u + v \sqrt{d} : u, v \in K\}$ is a subfield of $\mathbb{R}$ (with $(u + v \sqrt{d})^{-1} = (u - v \sqrt{d})/(u^2 - d v^2)$ since $u^2 - d v^2 \ne 0$), and for any $n \in \mathbb{Z}_{>0}$ with $\sqrt{n} \notin K$ and $\sqrt{d n} \notin K$, we have $\sqrt{n} \notin K(\sqrt{d})$: if $\sqrt{n} = u + v \sqrt{d}$ with $u, v \in K$, squaring gives $2 u v \sqrt{d} = n - u^2 - d v^2 \in K$, forcing either $v = 0$ (so $\sqrt{n} = u \in K$) or $u = 0$ (so $\sqrt{d n} = d v \in K$), a contradiction. Iterating this lemma gives $\sqrt{2}, \sqrt{3}, \sqrt{5} \notin \mathbb{Q}$, $\sqrt{3} \notin \mathbb{Q}(\sqrt{2})$ (since $6$ is nonsquare), $\sqrt{2} \notin \mathbb{Q}(\sqrt{3})$, $\sqrt{5} \notin \mathbb{Q}(\sqrt{2})$ (since $10$ is nonsquare), $\sqrt{5} \notin \mathbb{Q}(\sqrt{3})$ (since $15$ is nonsquare), and $\sqrt{5} \notin \mathbb{Q}(\sqrt{2}, \sqrt{3})$ (since $\sqrt{5}, \sqrt{15} \notin \mathbb{Q}(\sqrt{2})$, using nonsquareness of $30$ for $\sqrt{15}$). All strict inclusions and pairwise inequalities among $\mathbb{Q}$, $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{3})$, $\mathbb{Q}(\sqrt{5})$, $\mathbb{Q}(\sqrt{2}, \sqrt{3})$, and $\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5})$ follow immediately.
+
+\textbf{Step 2 (Degenerate limits of Jacobian elliptic functions).} For fixed $x \in \mathbb{R}$ and $y \to \infty$ (putting $q = e^{-\pi y} \to 0^+$), isolating the leading terms $n \in \{0, \pm 1\}$ of (22) and $n \in \{0, -1\}$ of (23) and bounding the geometric tail by $O(q^2)$ yields
+\begin{equation}
+\theta_{00}(x, i y) = 1 + 2 \cos(2 \pi x)\,q + O(q^4), \qquad \theta_{01}(x, i y) = 1 - 2 \cos(2 \pi x)\,q + O(q^4), \tag{74}
+\end{equation}
+\begin{equation}
+e^{\pi y / 4}\,\theta_{10}(x, i y) = 2 \cos(\pi x) + O(q^2), \qquad e^{\pi y / 4}\,\theta_{11}(x, i y) = 2 \sin(\pi x) + O(q^2). \tag{75}
+\end{equation}
+
+Substituting (74) and (75) into (40) for $r = a/b$ gives, as $y \to \infty$ ($q = e^{-\pi y} \to 0^+$),
+\begin{equation}
+\mathrm{sn}(r K; k) \to \sin\left(\frac{\pi r}{2}\right), \quad \mathrm{cn}(r K; k) \to \cos\left(\frac{\pi r}{2}\right), \quad \mathrm{dn}(r K; k) = 1 + 4\bigl(\cos(\pi r) - 1\bigr)\,q + O(q^2). \tag{76}
+\end{equation}
+
+\textbf{Step 3 (Extraction of $K_{\min}(g, a/b) \subseteq F$).} Suppose $f_{g, a, b} \in \mathcal{R}^{\mathrm{th}}(F)$. Since $\mathcal{R}^{\mathrm{th}}(F) \subseteq \mathcal{R}^{\mathrm{th}}(\mathbb{R})$, Theorem 1.3 gives admissibility of $(g, a, b)$. Applying Lemma 6.1(1) via (76) yields $\sin(\pi a / (2 b)) \in F$ for $g \in \mathcal{F}_{\mathrm{sn}}$ (taking reciprocals when $g \in \{\mathrm{ns}, \mathrm{ds}\}$, which have $\sin(\pi a / (2 b)) \ne 0$ under the non-pole hypothesis), $\cos(\pi a / (2 b)) \in F$ for $g \in \mathcal{F}_{\mathrm{cn}}$ (since $\cos(\pi a / (2 b)) \ne 0$ when non-pole), and $\tan(\pi a / (2 b)) \in F$ for $g \in \mathcal{F}_{\mathrm{sc}}$ (for $g = \mathrm{cs}$ at $b = 1$, $a$ odd, $K_{\min} = \mathbb{Q} \subseteq F$ trivially; otherwise $\sin$ and $\cos$ are both nonzero). For $g \in \mathcal{F}_{\mathrm{dn}}$, Lemma 6.1(2) applied to (76) gives $4(\cos(\pi a / b) - 1) \in F$ for $\mathrm{dn}$ and $4(1 - \cos(\pi a / b)) \in F$ for $\mathrm{nd}$, hence $\cos(\pi a / b) \in F$ in both cases.
+
+We now recover the required quadratic generators in $F$ for each admissible pair $(a, b)$:
+\begin{itemize}[leftmargin=1.8em]
+\item If $\cos(\pi a / 4) \in F$ with $a$ odd, then $\cos(\pi a / 4) = \pm \sqrt{2}/2$, so $\sqrt{2} \in F$.
+\item If $\sin(\pi m / 3) \in F$ with $\gcd(m, 3) = 1$, then $\sin(\pi m / 3) = \pm \sqrt{3}/2$, so $\sqrt{3} \in F$; similarly, if $\cos(\pi a / 6) \in F$ with $a$ odd and $\gcd(a, 3) = 1$, then $\cos(\pi a / 6) = \pm \sqrt{3}/2$, so $\sqrt{3} \in F$.
+\item If $\cos(\pi a / 5) \in F$ with $\gcd(a, 5) = 1$, reducing $a$ modulo $5$ yields $\cos(\pi a / 5) \in \{\pm (1 + \sqrt{5})/4, \pm (\sqrt{5} - 1)/4\}$, so $\sqrt{5} \in F$.
+\item If $\cos(\pi a / 12) \in F$ with $a$ odd and $\gcd(a, 3) = 1$, then $c_{12} := \cos(\pi a / 12) \in F$ is nonzero (as $a \not\equiv 6 \pmod{12}$), the double-angle formula gives $\cos(\pi a / 6) = 2 c_{12}^2 - 1 = \pm \sqrt{3}/2 \in F$ (hence $\sqrt{3} \in F$), and the triple-angle formula gives $\cos(\pi a / 4) = 4 c_{12}^3 - 3 c_{12} = \pm \sqrt{2}/2 \in F$ (hence $\sqrt{2} \in F$), so $\mathbb{Q}(\sqrt{2}, \sqrt{3}) \subseteq F$.
+\end{itemize}
+
+Checking the four families completes the lower bound $K_{\min}(g, a/b) \subseteq F$: (i) for $\mathcal{F}_{\mathrm{dn}}$, $\cos(\pi a / b) \in F$ directly yields $\sqrt{2} \in F$ ($b = 4$), $\sqrt{5} \in F$ ($b = 5$), $\sqrt{3} \in F$ ($b = 6$), and $\mathbb{Q}(\sqrt{2}, \sqrt{3}) \subseteq F$ ($b = 12$); (ii) for $\mathcal{F}_{\mathrm{cn}}$, $\cos(\pi a / (2 b)) \in F$ directly handles $b \in \{2, 6\}$ and $b = 3$ ($a$ odd), while at $b = 5$ the double-angle formula gives $\cos(\pi a / 5) = 2 \cos^2(\pi a / 10) - 1 \in F$, hence $\sqrt{5} \in F$; (iii) for $\mathcal{F}_{\mathrm{sn}}$, $\sin(\pi a / (2 b)) = \cos(\pi(b - a)/(2 b))$ gives $\sqrt{2} \in F$ ($b = 2$), $\sin(\pi (a/2)/3) \in F$ gives $\sqrt{3} \in F$ ($b = 3$, $a$ even), $\cos(\pi a / 5) = 1 - 2 \sin^2(\pi a / 10) \in F$ gives $\sqrt{5} \in F$ ($b = 5$, $a$ odd), and $\cos(\pi(6 - a)/12) \in F$ gives $\mathbb{Q}(\sqrt{2}, \sqrt{3}) \subseteq F$ ($b = 6$); (iv) for $\mathcal{F}_{\mathrm{sc}}$, with $t = \tan(\pi a / (2 b)) \in F$, the rational parameterization gives both $\sin(\pi a / b) = 2 t / (1 + t^2) \in F$ (yielding $\sqrt{3} \in F$ at $b = 3$) and $\cos(\pi a / b) = (1 - t^2)/(1 + t^2) \in F$ (yielding $K_{\min}(\mathrm{dn}, a/b) \subseteq F$ at $b \in \{4, 6, 12\}$).
+
+Combining this lower bound with Proposition 4.1(1) establishes (21). Specializing to $F = \mathbb{Q}$ and invoking the nontriviality $\mathbb{Q} \subsetneq \mathbb{Q}(\sqrt{2}), \mathbb{Q}(\sqrt{3}), \mathbb{Q}(\sqrt{5}), \mathbb{Q}(\sqrt{2}, \sqrt{3})$ from Step 1 gives $K_{\min}(g, a/b) \subseteq \mathbb{Q}$ if and only if $K_{\min}(g, a/b) = \mathbb{Q}$, producing the fourth column of Table 1 and all thirteen clauses of the level-$3$ and level-$5$ parity dichotomy.
+\end{namedproof}
+
+\section{Universal Division-Polynomial Algebraicity over Integer Thetanulls}
+
+\begin{namedproof}[Proof of Theorem 1.6(2)]
+Work in the bivariate polynomial ring $\mathcal{A} = (\mathbb{Z}[M])[T]$, where $M$ represents $k^2$ and $T$ represents $\mathrm{sn}(u; k)^2$. Using the Pythagorean relations $\mathrm{cn}(u)^2 = 1 - T$, $\mathrm{dn}(u)^2 = 1 - M T$, and the duplication polynomials $C_1 = 1 - 2 T + M T^2$, $D_1 = 1 - 2 M T + M T^2$, $W_1 = 1 - M T^2$, and $Q_0 = T(1 - T)(1 - M T)$, define recursively for $n \ge 0$ a quadruple $(U_n, C_n, D_n, W_n) \in \mathcal{A}^4$ by $(U_0, C_0, D_0, W_0) = (0, 1, 1, 1)$ and
+\begin{equation}
+U_{n + 1} = U_n W_n C_1 D_1 + 2 C_n D_n W_1, \qquad C_{n + 1} = C_n W_n C_1 W_1 - 2 Q_0 U_n D_n D_1, \tag{77}
+\end{equation}
+\begin{equation}
+D_{n + 1} = D_n W_n D_1 W_1 - 2 M Q_0 U_n C_n C_1, \qquad W_{n + 1} = W_n^2 W_1^2 - 4 M Q_0^2 U_n^2. \tag{78}
+\end{equation}
+
+By induction on $n$ via the addition formulas (41)--(43) applied to $2 n u + 2 u$, for every $k \in (0, 1)$ and $u \in \mathbb{R}$, putting $s = \mathrm{sn}(u; k)$, we have $W_n(k^2, s^2) > 0$ and
+\begin{equation}
+\begin{gathered}
+\mathrm{sn}(2 n u; k) = \frac{s\,\mathrm{cn}(u; k)\,\mathrm{dn}(u; k)\,U_n(k^2, s^2)}{W_n(k^2, s^2)}, \\
+\mathrm{cn}(2 n u; k) = \frac{C_n(k^2, s^2)}{W_n(k^2, s^2)}, \qquad \mathrm{dn}(2 n u; k) = \frac{D_n(k^2, s^2)}{W_n(k^2, s^2)}.
+\end{gathered} \tag{79}
+\end{equation}
+
+Given any non-pole coprime $(g, a, b)$ with $b \ge 1$, form the polynomial
+\begin{equation}
+R_{\mathrm{sn}}(M, T) = C_b(M, T) - (-1)^{|a|} W_b(M, T) \in (\mathbb{Z}[M])[T]. \tag{80}
+\end{equation}
+
+For each $k \in (0, 1)$, setting $n = b$ and $u = a K(k)/b$ in (79) yields $2 b u = 2 a K(k)$ and $\mathrm{cn}(2 a K(k); k) = (-1)^{|a|}$, hence $R_{\mathrm{sn}}\bigl(k^2, \mathrm{sn}(a K/b; k)^2\bigr) = 0$. Moreover, the specialized polynomial $R_{\mathrm{sn}}(k^2, \cdot) \in \mathbb{R}[T]$ is nonzero for every $k \in (0, 1)$: setting $u_* = K(k)/(2 b)$ in (79) gives $2 b u_* = K(k)$ and $\mathrm{cn}(K(k); k) = 0$, hence $C_b(k^2, s_*^2) = 0$ (where $s_* = \mathrm{sn}(u_*; k)$) and therefore $R_{\mathrm{sn}}(k^2, s_*^2) = -(-1)^{|a|} W_b(k^2, s_*^2) \ne 0$ since $W_b(k^2, s_*^2) > 0$.
+
+To transfer $R_{\mathrm{sn}}$ uniformly to all twelve Glaisher--Jacobi functions, define for any $p \in \mathcal{A}$ of $T$-degree $N_0$ and any $\alpha, \beta, \gamma, \delta \in \mathbb{Z}[M]$ the homogenized M\"obius pullback
+\begin{equation}
+(\mathcal{M}_{\alpha, \beta, \gamma, \delta} p)(M, T) = \sum_{i=0}^{N_0} p_i(M)\,(\alpha(M) T + \beta(M))^i\,(\gamma(M) T + \delta(M))^{N_0 - i} \in \mathcal{A}. \tag{81}
+\end{equation}
+
+Whenever $m = k^2 \in (0, 1)$ satisfies $p(m, \cdot) \ne 0$ and $\alpha(m)\delta(m) - \beta(m)\gamma(m) \ne 0$, the specialization $(\mathcal{M}_{\alpha, \beta, \gamma, \delta} p)(m, \cdot)$ is also nonzero (choosing any $s \in \mathbb{R}$ outside the finite set of roots of $p(m, \cdot)$ and of $\gamma(m) s - \alpha(m) = 0$, the preimage $z = (\beta(m) - \delta(m) s)/(\gamma(m) s - \alpha(m))$ satisfies $\gamma(m) z + \delta(m) \ne 0$ and $(\mathcal{M} p)(m, z) = (\gamma(m) z + \delta(m))^{N_0} p(m, s) \ne 0$) and vanishes at every $y \in \mathbb{R}$ with $\gamma(m) y + \delta(m) \ne 0$ and $p\bigl(m, (\alpha(m) y + \beta(m))/(\gamma(m) y + \delta(m))\bigr) = 0$. Applying $\mathcal{M}_{\alpha, \beta, \gamma, \delta}$ with $(\alpha, \beta, \gamma, \delta) = (-1, 1, 0, 1)$ for $\mathrm{cn}^2$, $(-1, 1, 0, M)$ for $\mathrm{dn}^2$, $(1, 0, M, 1)$ for $\mathrm{sd}^2$, $(-1, 1, -M, 1)$ for $\mathrm{cd}^2$ (determinant $-(1 - k^2) \ne 0$, denominator $(1 - k^2)/\mathrm{dn}^2 > 0$), $(1, 0, 1, 1)$ for $\mathrm{sc}^2$ and (on $R_{\mathrm{cn}}$) $\mathrm{cs}^2$, and $(0, 1, 1, 0)$ for all non-pole reciprocals yields a polynomial $Q_g(M, T) = \sum_{i=0}^{N_1} q_i(M) T^i \in (\mathbb{Z}[M])[T]$ such that $Q_g(k^2, \cdot) \ne 0$ and $Q_g\bigl(k^2, g(a K/b; k)^2\bigr) = 0$ for every $k \in (0, 1)$.
+
+Finally, let $B = \max_{0 \le i \le N_1} \deg_M q_i(M)$, substitute $k^2 = (u_1^4 - v_1^4)/u_1^4$, and clear denominators homogeneously by setting
+\begin{equation}
+\begin{gathered}
+\widetilde{q}_i(U, V) = \sum_{j=0}^{B} q_{i, j}\,(U^4 - V^4)^j\,(U^4)^{B - j} \in \mathbb{Z}[U, V], \\
+P(T) = \sum_{i=0}^{N_1} \widetilde{q}_i(U, V)\,T^{2 i} \in (\mathbb{Z}[U, V])[T].
+\end{gathered} \tag{82}
+\end{equation}
+
+For every $k \in (0, 1)$, $\widetilde{q}_i(u_1, v_1) = u_1^{4 B} q_i(k^2)$ with $u_1^{4 B} > 0$, so $P_{u_1, v_1}(T) = u_1^{4 B} Q_g(k^2, T^2)$ is nonzero (choosing an index $i$ with $q_i(k^2) \ne 0$ produces the nonzero $T^{2 i}$-coefficient $u_1^{4 B} q_i(k^2) \ne 0$) and satisfies the identity $P_{u_1, v_1}\bigl(g(a K(k)/b; k)\bigr) = u_1^{4 B} Q_g\bigl(k^2, g(a K(k)/b; k)^2\bigr) = 0$.
+\end{namedproof}
+
+\section{Formalization Summary}
+
+The complete development of Sections 1--7 is formalized in Lean in \leandecl{Mathoverflow459259.lean} from the single import \leandecl{Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable}, with zero unproved assumptions, zero custom axioms, and every exported theorem depending solely on the three standard foundational axioms \leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}. All $49$ public declarations ($31$ definitions and inductive types together with $18$ theorems) in namespace \leandecl{Mathoverflow459259} are listed in Tables~\ref{tab:decls-defs} and~\ref{tab:decls-thms} in strictly ascending source-line order.
+
+\begin{table}[htbp]
+\centering
+\caption{All $31$ public definitions and inductive type of the formalization, listed in strictly ascending line order.}
+\label{tab:decls-defs}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}lllp{3.35in}@{}}
+\toprule
+Declaration & Kind & Line & Mathematical content \\
+\midrule
+\texttt{thetaNull00} & \texttt{def} & \texttt{\#L11} & Zero-argument theta constant $\theta_{00}(w) = \prod_{n \ge 1} (1 - w^{2 n})(1 + w^{2 n - 1})^2$ \\
+\texttt{thetaNull01} & \texttt{def} & \texttt{\#L16} & Zero-argument theta constant $\theta_{01}(w) = \prod_{n \ge 1} (1 - w^{2 n})(1 - w^{2 n - 1})^2$ \\
+\texttt{thetaNull10} & \texttt{def} & \texttt{\#L21} & Third theta constant $\theta_{10}(w) = 2 w^{1/4} \prod_{n \ge 1} (1 - w^{2 n})(1 + w^{2 n})^2$ \\
+\texttt{ellipticF} & \texttt{def} & \texttt{\#L26} & Incomplete elliptic integral $F(\varphi, k) = \int_0^{\varphi} (1 - k^2 \sin^2 x)^{-1/2}\,dx$ \\
+\texttt{ellipticK} & \texttt{def} & \texttt{\#L31} & Complete elliptic integral $K(k) = \int_0^{\pi/2} (1 - k^2 \sin^2 x)^{-1/2}\,dx$ \\
+\texttt{ellipticNome} & \texttt{def} & \texttt{\#L35} & Elliptic nome $q(k) = \exp(-\pi K(\sqrt{1 - k^2})/K(k))$ \\
+\texttt{jacobiAm} & \texttt{def} & \texttt{\#L39} & Jacobi amplitude $\mathrm{am}(u; k) = \inf\{\varphi \in \mathbb{R} : u \le F(\varphi, k)\}$ \\
+\texttt{jacobiSn} & \texttt{def} & \texttt{\#L43} & Jacobian elliptic sine $\mathrm{sn}(u; k) = \sin(\mathrm{am}(u; k))$ \\
+\texttt{jacobiCn} & \texttt{def} & \texttt{\#L47} & Jacobian elliptic cosine $\mathrm{cn}(u; k) = \cos(\mathrm{am}(u; k))$ \\
+\texttt{jacobiDn} & \texttt{def} & \texttt{\#L51} & Jacobian delta amplitude $\mathrm{dn}(u; k) = \sqrt{1 - k^2 \mathrm{sn}(u; k)^2}$ \\
+\texttt{jacobiSc} & \texttt{def} & \texttt{\#L55} & Jacobian elliptic tangent $\mathrm{sc}(u; k) = \mathrm{sn}(u; k)/\mathrm{cn}(u; k)$ \\
+\texttt{JacobiFunc} & \texttt{inductive} & \texttt{\#L60} & Enumeration of all twelve Glaisher--Jacobi elliptic functions \\
+\texttt{JacobiFunc.eval} & \texttt{def} & \texttt{\#L75} & Evaluation map $(g, u, k) \mapsto g(u; k)$ for all twelve functions \\
+\texttt{JacobiFunc.HasNoPole} & \texttt{def} & \texttt{\#L92} & Non-pole predicate at $a K(k)/b$ across all twelve functions \\
+\texttt{IsAdmissibleSn} & \texttt{def} & \texttt{\#L103} & Admissibility for $\mathcal{F}_{\mathrm{sn}}$: $b \in \{1, 2, 3, 6\}$ or ($b = 5$ and $a$ odd) \\
+\texttt{IsAdmissibleCn} & \texttt{def} & \texttt{\#L108} & Admissibility for $\mathcal{F}_{\mathrm{cn}}$: $b \in \{1, 2, 3, 6\}$ or ($b = 5$ and $a$ even) \\
+\texttt{IsAdmissibleDn} & \texttt{def} & \texttt{\#L113} & Admissibility for $\mathcal{F}_{\mathrm{dn}}$ and even powers: $b \in \{1, 2, 3, 4, 5, 6, 12\}$ \\
+\texttt{IsAdmissibleSc} & \texttt{def} & \texttt{\#L118} & Admissibility for $\mathcal{F}_{\mathrm{sc}}$: $b \in \{1, 2, 3, 4, 6, 12\}$ \\
+\texttt{JacobiFunc.IsAdmissible} & \texttt{def} & \texttt{\#L123} & Unified admissibility predicate over $\mathbb{R}$ and $\mathbb{C}$ (Table 1) \\
+\texttt{JacobiFunc.IsRatAdmissible} & \texttt{def} & \texttt{\#L139} & Unified $\mathbb{Q}$-coefficient admissibility predicate (Table 1) \\
+\texttt{realQuadField} & \texttt{def} & \texttt{\#L154} & Real quadratic subfield $\mathbb{Q}(\sqrt{d}) \subseteq \mathbb{R}$ \\
+\texttt{realBiquadField23} & \texttt{def} & \texttt{\#L158} & Real biquadratic subfield $\mathbb{Q}(\sqrt{2}, \sqrt{3}) \subseteq \mathbb{R}$ \\
+\texttt{realTriquadField235} & \texttt{def} & \texttt{\#L163} & Universal triquadratic subfield $\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}) \subseteq \mathbb{R}$ \\
+\texttt{JacobiFunc.minCoeffField} & \texttt{def} & \texttt{\#L169} & Minimal real coefficient subfield $K_{\min}(g, a/b)$ (Table 1) \\
+\texttt{thetanullVec} & \texttt{def} & \texttt{\#L197} & Integer-nome evaluation vector $v_d(k) \in \mathbb{R}^{2 m}$ (equation (10)) \\
+\texttt{IsThetanullRationalOverPos} & \texttt{def} & \texttt{\#L205} & Everywhere-regular $F$-thetanull-rationality $\mathcal{R}_+^{\mathrm{th}}(F)$ \\
+\texttt{IsThetanullRationalOver} & \texttt{def} & \texttt{\#L216} & Field-level $F$-thetanull-rationality $\mathcal{R}^{\mathrm{th}}(F)$ \\
+\texttt{IsThetanullRationalPos} & \texttt{def} & \texttt{\#L227} & Everywhere-regular real thetanull-rationality $\mathcal{R}_+^{\mathrm{th}}(\mathbb{R})$ \\
+\texttt{IsThetanullRational} & \texttt{def} & \texttt{\#L236} & Real thetanull-rationality $\mathcal{R}^{\mathrm{th}}(\mathbb{R})$ \\
+\texttt{fracThetanullVec} & \texttt{def} & \texttt{\#L247} & Three-thetanull rational-nome vector $w_s(k) \in \mathbb{C}^{3 m}$ (equation (11)) \\
+\texttt{IsComplexFractionalThetanullRational} & \texttt{def} & \texttt{\#L258} & Extended complex fractional-nome class $\mathcal{R}_{\mathbb{Q}_{>0}}^{\mathrm{th}}(\mathbb{C})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{All $18$ exported theorems of the formalization, listed in strictly ascending line order.}
+\label{tab:decls-thms}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lllp{2.88in}@{}}
+\toprule
+Declaration & Kind & Line & Mathematical content \\
+\midrule
+\texttt{level\_three\_and\_five\_thetanull\_identities} & \texttt{theorem} & \texttt{\#L7993} & All eight level-$3$ and level-$5$ identities (6)--(9) (Theorem 1.1) \\
+\texttt{companion\_division\_value\_identities} & \texttt{theorem} & \texttt{\#L8019} & All sixteen companion identities (15)--(20) (Theorem 1.2) \\
+\texttt{thetanull\_rational\_jacobi\_iff} & \texttt{theorem} & \texttt{\#L8077} & Complete twelve-function, five-condition classification (Theorem 1.3) \\
+\texttt{thetanull\_rational\_sn\_iff} & \texttt{theorem} & \texttt{\#L8099} & Exact criterion for $\mathrm{sn}(a K/b; k)$ over $\mathbb{R}$ and $\mathbb{C}$ \\
+\texttt{thetanull\_rational\_cn\_iff} & \texttt{theorem} & \texttt{\#L8111} & Exact criterion for $\mathrm{cn}(a K/b; k)$ over $\mathbb{R}$ and $\mathbb{C}$ \\
+\texttt{thetanull\_rational\_dn\_iff} & \texttt{theorem} & \texttt{\#L8123} & Exact criterion for $\mathrm{dn}(a K/b; k)$ over $\mathbb{R}$ and $\mathbb{C}$ \\
+\texttt{thetanull\_rational\_sc\_iff} & \texttt{theorem} & \texttt{\#L8135} & Exact criterion for $\mathrm{sc}(a K/b; k)$ over $\mathbb{R}$ and $\mathbb{C}$ \\
+\texttt{not\_thetanull\_rational\_prime\_ge\_seven} & \texttt{theorem} & \texttt{\#L8148} & Universal failure for all twelve functions and primes $b \ge 7$ (Theorem 1.4) \\
+\texttt{not\_thetanull\_rational\_all\_odd\_primes} & \texttt{theorem} & \texttt{\#L8173} & Disproof of the odd-prime-denominator claim for $\mathrm{sn}$ (Theorem 1.4) \\
+\texttt{not\_thetanull\_rational\_all\_rationals} & \texttt{theorem} & \texttt{\#L8186} & Disproof of the general rational-division claim over $\mathbb{R}$ and $\mathbb{C}$ (Theorem 1.4) \\
+\texttt{non\_thetanull\_rational\_witnesses} & \texttt{theorem} & \texttt{\#L8208} & Thirteen explicit failures over $\mathbb{C}$ at levels $4$ to $15$ (Theorem 1.4) \\
+\texttt{thetanull\_rational\_over\_subfield\_iff} & \texttt{theorem} & \texttt{\#L8258} & Exact minimal subfield equivalence over any $F \subseteq \mathbb{R}$ (Theorem 1.5) \\
+\texttt{min\_coeff\_fields\_distinct} & \texttt{theorem} & \texttt{\#L8282} & Strict inclusions and distinctness of all five minimal fields (Theorem 1.5) \\
+\texttt{thetanull\_rational\_over\_rat\_iff} & \texttt{theorem} & \texttt{\#L8302} & Complete $\mathbb{Q}$-coefficient classification across all twelve functions (Theorem 1.5) \\
+\texttt{level\_three\_and\_five\_parity\_dichotomy} & \texttt{theorem} & \texttt{\#L8336} & Level-$3$ and level-$5$ parity dichotomies (Theorem 1.5) \\
+\texttt{thetanull\_rational\_pow\_iff} & \texttt{theorem} & \texttt{\#L8402} & Exact $n$-th power classification for all $n \ge 1$ (Theorem 1.6(1)) \\
+\texttt{quadratic\_thetanull\_division\_values} & \texttt{theorem} & \texttt{\#L8431} & Seven strictly quadratic division values at levels $4$, $5$, $12$ (Theorem 1.6(1)) \\
+\texttt{division\_value\_algebraic\_over\_int\_thetanulls} & \texttt{theorem} & \texttt{\#L8483} & Universal algebraicity over $\mathbb{Z}[\theta_{00}(q), \theta_{01}(q)]$ (Theorem 1.6(2)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+N.~H. Abel, \emph{Recherches sur les fonctions elliptiques}, J. Reine Angew. Math. \textbf{2} (1827), 101--181, \url{https://doi.org/10.1515/crll.1827.2.101}
+
+\bibitem{ref2}
+B.~C. Berndt, \emph{Ramanujan's Notebooks, Part III}, Springer-Verlag, New York, 1991, \url{https://doi.org/10.1007/978-1-4612-0965-2}
+
+\bibitem{ref3}
+B.~C. Berndt, H.~H. Chan, and L.-C. Zhang, \emph{Ramanujan's singular moduli}, Ramanujan J. \textbf{1} (1997), no.~1, 53--74, \url{https://doi.org/10.1023/A:1009715221401}
+
+\bibitem{ref4}
+W.~Duke, \emph{Continued fractions and modular functions}, Bull. Amer. Math. Soc. (N.S.) \textbf{42} (2005), no.~2, 137--163, \url{https://doi.org/10.1090/S0273-0979-05-01047-5}
+
+\bibitem{ref5}
+C.~G.~J. Jacobi, \emph{Fundamenta nova theoriae functionum ellipticarum}, Borntr\"ager, K\"onigsberg, 1829; reprinted in \emph{C.~G.~J. Jacobi's Gesammelte Werke}, vol.~1, Cambridge Univ. Press, Cambridge, 2013, \url{https://doi.org/10.1017/CBO9781139567978}
+
+\bibitem{ref6}
+D.~Mumford, \emph{Tata Lectures on Theta I}, Progr. Math., vol.~28, Birkh\"auser, Boston, MA, 1983, \url{https://doi.org/10.1007/978-1-4899-2843-6}
+
+\bibitem{ref7}
+M.~Newman, \emph{Construction and application of a class of modular functions (II)}, Proc. Lond. Math. Soc. (3) \textbf{9} (1959), no.~3, 373--387, \url{https://doi.org/10.1112/plms/s3-9.3.373}
+
+\bibitem{ref8}
+I.~Niven, \emph{Irrational Numbers}, Carus Math. Monogr., no.~11, Math. Assoc. America, Washington, DC, 1956, \url{https://doi.org/10.5948/9781614440116}
+
+\bibitem{ref9}
+Nomas2, \emph{How to write the division values of $\mathrm{sn}(u; k)$ as rational functions of theta functions with zero argument}, MathOverflow Question 459259, asked November 27, 2023, \url{https://mathoverflow.net/questions/459259}
+
+\bibitem{ref10}
+F.~W.~J. Olver, A.~B. Olde Daalhuis, D.~W. Lozier, B.~I. Schneider, R.~F. Boisvert, C.~W. Clark, B.~R. Miller, B.~V. Saunders, H.~S. Cohl, and M.~A. McClain (eds.), \emph{NIST Digital Library of Mathematical Functions}, \url{https://dlmf.nist.gov/}
+
+\bibitem{ref11}
+G.~Shimura, \emph{On modular forms of half integral weight}, Ann. of Math. (2) \textbf{97} (1973), no.~3, 440--481, \url{https://doi.org/10.2307/1970831}
+
+\bibitem{ref12}
+E.~T. Whittaker and G.~N. Watson, \emph{A Course of Modern Analysis}, Cambridge Math. Library, Cambridge Univ. Press, Cambridge, 1996, \url{https://doi.org/10.1017/CBO9780511608759}
+
+\bibitem{ref13}
+J.~Yi, \emph{Theta-function identities and the explicit formulas for theta-function and their applications}, J. Math. Anal. Appl. \textbf{292} (2004), no.~2, 381--400, \url{https://doi.org/10.1016/j.jmaa.2003.12.009}
+
+\end{thebibliography}
+
+\end{document}

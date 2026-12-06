@@ -1,0 +1,30 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow459259.level_three_and_five_thetanull_identities",
+    "Mathoverflow459259.companion_division_value_identities",
+    "Mathoverflow459259.thetanull_rational_jacobi_iff",
+    "Mathoverflow459259.thetanull_rational_sn_iff",
+    "Mathoverflow459259.thetanull_rational_cn_iff",
+    "Mathoverflow459259.thetanull_rational_dn_iff",
+    "Mathoverflow459259.thetanull_rational_sc_iff",
+    "Mathoverflow459259.not_thetanull_rational_prime_ge_seven",
+    "Mathoverflow459259.not_thetanull_rational_all_odd_primes",
+    "Mathoverflow459259.not_thetanull_rational_all_rationals",
+    "Mathoverflow459259.non_thetanull_rational_witnesses",
+    "Mathoverflow459259.thetanull_rational_over_subfield_iff",
+    "Mathoverflow459259.min_coeff_fields_distinct",
+    "Mathoverflow459259.thetanull_rational_over_rat_iff",
+    "Mathoverflow459259.level_three_and_five_parity_dichotomy",
+    "Mathoverflow459259.thetanull_rational_pow_iff",
+    "Mathoverflow459259.quadratic_thetanull_division_values",
+    "Mathoverflow459259.division_value_algebraic_over_int_thetanulls"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

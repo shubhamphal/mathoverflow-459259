@@ -1,0 +1,449 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-459259"
+  description: >
+    Complete Lean 4 and Mathlib formalization resolving MathOverflow Question 459259 posed by Nomas2
+    (November 27, 2023) and the companion level-3 parity question raised by Gerald Edgar, classifying
+    when a rational division value g(a K(k)/b; k) of any of the twelve Glaisher-Jacobi elliptic
+    functions is expressible as a rational function of zero-argument Jacobi theta constants across
+    all elliptic moduli k in (0, 1), and disproving both the general rational-division statement and
+    its restriction to odd prime denominators. From the single Mathlib import
+    Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable, we prove all eight level-3 and
+    level-5 rational thetanull identities displayed in the problem, sixteen positive-denominator
+    companion identities at levels 2, 3, 4, and 5, constructive addition closures at levels 6 and
+    12, equivalence between everywhere-regular rationality over Q(sqrt(2), sqrt(3), sqrt(5)) in
+    {theta_00(q^d), theta_01(q^d) : d in Z_{>0}} and complex rationality in {theta_00(q^s),
+    theta_01(q^s), theta_10(q^s) : s in Q_{>0}}, the exact twelve-function admissibility criterion
+    (and universal failure for all primes b >= 7 as well as sn(2 K/5; k), cn(K/5; k), sc(K/5; k),
+    and sn(K/4; k)), the exact minimal real coefficient subfield K_min(g, a/b) in {Q, Q(sqrt(2)),
+    Q(sqrt(3)), Q(sqrt(5)), Q(sqrt(2), sqrt(3))} and Q-rational classification, the exact n-th power
+    criterion for all n >= 1, and universal division-value algebraicity over Z[theta_00(q),
+    theta_01(q)].
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.NT"
+  msc2020:
+    - "33E05"
+    - "11F27"
+    - "11F03"
+    - "12F10"
+    - "30D30"
+
+sources:
+  - title: "Division Values of Jacobian Elliptic Functions as Rational Functions of Zero-Argument Theta Constants"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_459259.pdf"
+    relationship: "other"
+    note: >
+      Accompanying self-contained 22-page AMS paper (LaTeX source at paper/mathoverflow_459259.tex)
+      proving all eight level-3 and level-5 identities of MathOverflow 459259, sixteen companion
+      identities at levels 2, 3, 4, and 5, constructive closures at levels 6 and 12, the
+      twelve-function admissibility equivalence and modular obstruction via Gauss-sum reindexing and
+      homogeneous Vandermonde weight separation, minimal real coefficient subfields and Q-rational
+      classification, the all-n >= 1 power criterion, and universal algebraicity over
+      Z[theta_00(q), theta_01(q)], aligned 1-to-1 with all 31 public definitions/inductive types and
+      18 exported theorems of Mathoverflow459259.lean.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "How to write the division values of sn(u; k) as rational functions of theta functions with zero argument"
+    authors:
+      - "Nomas2"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/459259"
+    relationship: "background"
+    note: >
+      MathOverflow Question 459259 (asked November 27, 2023, edited November 28, 2023), displaying
+      eight level-3 and level-5 thetanull identities and asking whether sn(a K(k)/b; k) is a
+      rational function of theta_00(q^d) and theta_01(q^d) for all a/b in Q or for all odd prime
+      denominators b, together with the November 27, 2023 comment by Gerald Edgar on the level-3
+      parity dichotomy between {sn(K/3), cn(2 K/3)} and {cn(K/3), sn(2 K/3)}.
+  - title: "Fundamenta nova theoriae functionum ellipticarum"
+    authors:
+      - "C. G. J. Jacobi"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9781139567978"
+    relationship: "background"
+    note: >
+      Borntrager, Konigsberg, 1829 (reprinted in C. G. J. Jacobi's Gesammelte Werke, vol. 1,
+      Cambridge University Press, 2013); classical background on Jacobian elliptic functions, the
+      elliptic nome, triple products, and theta-quotient representations.
+  - title: "Ramanujan's Notebooks, Part III"
+    authors:
+      - "Bruce C. Berndt"
+    type: "book"
+    location: "https://doi.org/10.1007/978-1-4612-0965-2"
+    relationship: "background"
+    note: >
+      Springer-Verlag, New York, 1991 (Chapters 16 and 19); background on theta-function identities
+      and modular equations of degrees 3 and 5.
+  - title: "Tata Lectures on Theta I"
+    authors:
+      - "David Mumford"
+    type: "book"
+    location: "https://doi.org/10.1007/978-1-4899-2843-6"
+    relationship: "background"
+    note: >
+      Progress in Mathematics, vol. 28, Birkhauser, Boston, MA, 1983 (Chapter I); background on
+      two-variable Jacobi theta functions, Riemann addition relations, and modular transformations.
+  - title: "On modular forms of half integral weight"
+    authors:
+      - "Goro Shimura"
+    type: "paper"
+    location: "https://doi.org/10.2307/1970831"
+    relationship: "background"
+    note: >
+      Annals of Mathematics (2) 97 (1973), no. 3, 440-481; background on half-integral-weight theta
+      transformation multipliers on congruence subgroups.
+  - title: "A Course of Modern Analysis"
+    authors:
+      - "E. T. Whittaker"
+      - "G. N. Watson"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9780511608759"
+    relationship: "background"
+    note: >
+      Cambridge Mathematical Library, Cambridge University Press, Cambridge, 1996 (Chapters XXI and
+      XXII); background on Jacobi theta functions and the twelve Glaisher-Jacobi elliptic functions.
+
+status:
+  scope: >
+    Complete, self-contained formalization from a single Mathlib import of the three zero-argument
+    theta constants, Legendre elliptic integrals F and K, the elliptic nome q(k), the Jacobi
+    amplitude and all twelve Glaisher-Jacobi elliptic functions, the Jacobi triple product,
+    Riemann's theta addition identities, Landen's identities and Jacobi's derivative formula,
+    elliptic inversion and addition laws, all eight level-3 and level-5 rational thetanull
+    identities displayed in MathOverflow 459259, sixteen positive-denominator companion identities
+    at levels 2, 3, 4, and 5, constructive level-6 and level-12 closures, square-diagonal theta
+    transformation via Gauss-sum reindexing and homogeneous Vandermonde weight separation, the
+    twelve-function classification equating positive-denominator rationality over
+    Q(sqrt(2), sqrt(3), sqrt(5)) with complex fractional-nome three-thetanull rationality, the
+    unconditional disproofs for all odd prime denominators and all rational multipliers (plus every
+    prime b >= 7 and thirteen explicit witnesses), exact minimal real coefficient subfields over
+    every subfield F <= R, the Q-rational classification and level-3/level-5 parity dichotomies,
+    the exact n-th power classification for all n >= 1 with seven strictly quadratic examples, and
+    universal division-value algebraicity over Z[theta_00(q(k)), theta_01(q(k))].
+  completeness: "complete"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind proving and verification pipeline"
+      tool_setup: >
+        Gemini system performing proof construction, Lean 4 formalization against Mathlib, kernel
+        and axiom verification, comparator checking, and AMS paper preparation.
+      scope: >
+        Jacobi triple product, Riemann addition, Landen transformation, elliptic inversion,
+        cyclotomic Euler-product derivations of all 24 level-2/3/4/5 closed forms, level-6 and
+        level-12 constructive closures, Gauss-sum reindexing modular transformation and homogeneous
+        Vandermonde obstruction across all 12 Glaisher-Jacobi functions and powers n >= 1, q -> 0+
+        power-series minimal-subfield extraction, even-multiplication division-polynomial
+        algebraicity, Lean 4 formalization in Mathoverflow459259.lean, and companion paper
+        paper/mathoverflow_459259.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >
+    Verified statement fidelity of all 31 public definitions/inductive types and all 18 exported
+    theorems against MathOverflow Question 459259 (Nomas2) and the level-3 parity question of
+    Gerald Edgar, checked zero-sorry zero-warning and standard-axiom-only compilation under
+    mathlibStandardSet linters at default heartbeat budget, verified Challenge.lean against
+    Solution.lean with the official Lean comparator, independently verified all 24 explicit
+    identities, all 52 ten-decimal-place and 26 eight-decimal-place table values, and all 13 minimal
+    SL_2(Z) obstruction matrices at 85-digit precision, and checked 1-to-1 alignment with
+    paper/mathoverflow_459259.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - "Mathoverflow459259"
+
+alignment:
+  definitions:
+    - source: "Section 1.1, Eq. (3)"
+      lean: "Mathoverflow459259.thetaNull00"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Zero-argument Jacobi theta constant theta_00(w) as a convergent infinite product."
+    - source: "Section 1.1, Eq. (4)"
+      lean: "Mathoverflow459259.thetaNull01"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Zero-argument Jacobi theta constant theta_01(w) as a convergent infinite product."
+    - source: "Section 1.1, Eq. (5)"
+      lean: "Mathoverflow459259.thetaNull10"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Third zero-argument Jacobi theta constant theta_10(w) with leading factor 2 w^{1/4}."
+    - source: "Section 1.1, Eq. (1)"
+      lean: "Mathoverflow459259.ellipticF"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Incomplete Legendre elliptic integral of the first kind F(phi, k)."
+    - source: "Section 1.1, Eq. (1)"
+      lean: "Mathoverflow459259.ellipticK"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Complete elliptic integral of the first kind K(k) = F(pi/2, k)."
+    - source: "Section 1.1, Eq. (1)"
+      lean: "Mathoverflow459259.ellipticNome"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Elliptic nome q(k) = exp(-pi K(sqrt(1 - k^2)) / K(k))."
+    - source: "Section 1.1"
+      lean: "Mathoverflow459259.jacobiAm"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Jacobi amplitude am(u; k) = sInf {phi : R | u <= F(phi, k)}."
+    - source: "Section 1.1, Eq. (2)"
+      lean: "Mathoverflow459259.jacobiSn"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Jacobian elliptic sine sn(u; k) = sin(am(u; k))."
+    - source: "Section 1.1, Eq. (2)"
+      lean: "Mathoverflow459259.jacobiCn"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Jacobian elliptic cosine cn(u; k) = cos(am(u; k))."
+    - source: "Section 1.1, Eq. (2)"
+      lean: "Mathoverflow459259.jacobiDn"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Jacobian delta amplitude dn(u; k) = sqrt(1 - k^2 sn(u; k)^2)."
+    - source: "Section 1.1, Eq. (2)"
+      lean: "Mathoverflow459259.jacobiSc"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Jacobian elliptic tangent sc(u; k) = sn(u; k) / cn(u; k)."
+    - source: "Section 1.1"
+      lean: "Mathoverflow459259.JacobiFunc"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Inductive enumeration of all twelve Glaisher-Jacobi elliptic functions."
+    - source: "Section 1.1"
+      lean: "Mathoverflow459259.JacobiFunc.eval"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Evaluation map (g, u, k) |-> g(u; k) for all twelve Glaisher-Jacobi functions."
+    - source: "Section 1.2"
+      lean: "Mathoverflow459259.JacobiFunc.HasNoPole"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Real non-pole predicate for g(a K(k)/b; k) on coprime (a, b)."
+    - source: "Section 1.3, Table 1"
+      lean: "Mathoverflow459259.IsAdmissibleSn"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Admissibility for {sn, ns, sd, ds}: b in {1, 2, 3, 6} or (b = 5 and Odd a)."
+    - source: "Section 1.3, Table 1"
+      lean: "Mathoverflow459259.IsAdmissibleCn"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Admissibility for {cn, nc, cd, dc}: b in {1, 2, 3, 6} or (b = 5 and Even a)."
+    - source: "Section 1.3, Table 1"
+      lean: "Mathoverflow459259.IsAdmissibleDn"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Admissibility for {dn, nd} and even powers: b in {1, 2, 3, 4, 5, 6, 12}."
+    - source: "Section 1.3, Table 1"
+      lean: "Mathoverflow459259.IsAdmissibleSc"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Admissibility for {sc, cs}: b in {1, 2, 3, 4, 6, 12}."
+    - source: "Section 1.3, Table 1"
+      lean: "Mathoverflow459259.JacobiFunc.IsAdmissible"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Unified thetanull-rationality admissibility predicate over R and C."
+    - source: "Section 1.3, Table 1"
+      lean: "Mathoverflow459259.JacobiFunc.IsRatAdmissible"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Unified Q-coefficient thetanull-rationality admissibility predicate."
+    - source: "Section 1.3"
+      lean: "Mathoverflow459259.realQuadField"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Real quadratic subfield Q(sqrt(d)) <= R."
+    - source: "Section 1.3"
+      lean: "Mathoverflow459259.realBiquadField23"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Real biquadratic subfield Q(sqrt(2), sqrt(3)) <= R."
+    - source: "Section 1.3"
+      lean: "Mathoverflow459259.realTriquadField235"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Universal real triquadratic subfield Q(sqrt(2), sqrt(3), sqrt(5)) <= R."
+    - source: "Section 1.3, Table 1"
+      lean: "Mathoverflow459259.JacobiFunc.minCoeffField"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Minimal real coefficient subfield K_min(g, a/b) for admissible division values."
+    - source: "Section 1.2, Eq. (10)"
+      lean: "Mathoverflow459259.thetanullVec"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Positive-integer-nome evaluation tuple of theta_00(q^{d_j}) and theta_01(q^{d_j})."
+    - source: "Section 1.2"
+      lean: "Mathoverflow459259.IsThetanullRationalOverPos"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Everywhere-regular thetanull-rationality over a subfield F <= R."
+    - source: "Section 1.2"
+      lean: "Mathoverflow459259.IsThetanullRationalOver"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Field-level thetanull-rationality over a subfield F <= R."
+    - source: "Section 1.2"
+      lean: "Mathoverflow459259.IsThetanullRationalPos"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Everywhere-regular real thetanull-rationality on (0, 1)."
+    - source: "Section 1.2"
+      lean: "Mathoverflow459259.IsThetanullRational"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Field-level real thetanull-rationality in theta_00(q^d) and theta_01(q^d)."
+    - source: "Section 1.2, Eq. (11)"
+      lean: "Mathoverflow459259.fracThetanullVec"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Complex positive-rational-nome evaluation tuple across theta_00, theta_01, theta_10."
+    - source: "Section 1.2"
+      lean: "Mathoverflow459259.IsComplexFractionalThetanullRational"
+      module: "Mathoverflow459259"
+      status: "exact"
+      note: "Extended complex fractional-nome thetanull-rationality across all three thetanulls."
+  statements:
+    - source: "Theorem 1.1"
+      lean: "Mathoverflow459259.level_three_and_five_thetanull_identities"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Positivity of denominators and all eight level-3 and level-5 identities of MO 459259."
+    - source: "Theorem 1.2"
+      lean: "Mathoverflow459259.companion_division_value_identities"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Sixteen positive-denominator companion closed forms at levels 2, 3, 4, and 5."
+    - source: "Theorem 1.3"
+      lean: "Mathoverflow459259.thetanull_rational_jacobi_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Complete twelve-function thetanull-rationality classification across all four regimes."
+    - source: "Theorem 1.3"
+      lean: "Mathoverflow459259.thetanull_rational_sn_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Exact criterion for sn(a K(k)/b; k) over R and over C with fractional nome powers."
+    - source: "Theorem 1.3"
+      lean: "Mathoverflow459259.thetanull_rational_cn_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Exact criterion for cn(a K(k)/b; k) over R and over C with fractional nome powers."
+    - source: "Theorem 1.3"
+      lean: "Mathoverflow459259.thetanull_rational_dn_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Exact criterion for dn(a K(k)/b; k) over R and over C with fractional nome powers."
+    - source: "Theorem 1.3"
+      lean: "Mathoverflow459259.thetanull_rational_sc_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Exact criterion for non-pole sc(a K(k)/b; k) over R and over C."
+    - source: "Theorem 1.4"
+      lean: "Mathoverflow459259.not_thetanull_rational_prime_ge_seven"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Non-thetanull-rationality over C and R for all twelve functions and all primes b >= 7."
+    - source: "Theorem 1.4"
+      lean: "Mathoverflow459259.not_thetanull_rational_all_odd_primes"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Disproof of the odd-prime-denominator claim for sn(a K(k)/b; k) in MO 459259."
+    - source: "Theorem 1.4"
+      lean: "Mathoverflow459259.not_thetanull_rational_all_rationals"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Disproof of the general rational-division claim for sn(a K(k)/b; k) over C and R."
+    - source: "Theorem 1.4"
+      lean: "Mathoverflow459259.non_thetanull_rational_witnesses"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Thirteen explicit non-thetanull-rational division values over C at levels 4 to 15."
+    - source: "Theorem 1.5"
+      lean: "Mathoverflow459259.thetanull_rational_over_subfield_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Exact minimal coefficient subfield criterion over every real subfield F <= R."
+    - source: "Theorem 1.5"
+      lean: "Mathoverflow459259.min_coeff_fields_distinct"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Strict inclusions and pairwise distinctness of Q, Q(sqrt 2), Q(sqrt 3), Q(sqrt 5), Q(sqrt 2, sqrt 3)."
+    - source: "Theorem 1.5"
+      lean: "Mathoverflow459259.thetanull_rational_over_rat_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Complete Q-coefficient thetanull-rationality classification across all twelve functions."
+    - source: "Theorem 1.5"
+      lean: "Mathoverflow459259.level_three_and_five_parity_dichotomy"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Removable level-3 parity dichotomy (Gerald Edgar's question) and non-removable level-5 split."
+    - source: "Theorem 1.6(1)"
+      lean: "Mathoverflow459259.thetanull_rational_pow_iff"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Exact thetanull-rationality criterion for positive integer powers g(a K(k)/b; k)^n."
+    - source: "Theorem 1.6(1)"
+      lean: "Mathoverflow459259.quadratic_thetanull_division_values"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Seven division values at levels 4, 5, and 12 with thetanull-rational squares only."
+    - source: "Theorem 1.6(2)"
+      lean: "Mathoverflow459259.division_value_algebraic_over_int_thetanulls"
+      module: "Mathoverflow459259"
+      kind: "theorem"
+      status: "exact"
+      note: "Universal nonzero annihilating polynomial over Z[theta_00(q(k)), theta_01(q(k))]."
